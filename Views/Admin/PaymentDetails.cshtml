@@ -1,0 +1,146 @@
+@model TransportHub.Models.Payment
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Payment Details";
+}
+
+<div class="container px-4 py-8">
+    <!-- Breadcrumb and Actions -->
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center space-x-2 text-sm text-gray-600">
+            <a href="@Url.Action("Payments", "Admin")" class="hover:text-gray-900">Payments</a>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            <span class="text-gray-900">Payment Details</span>
+        </div>
+        <div class="flex items-center space-x-3">
+            @if (Model.PaymentStatus == "Pending")
+            {
+                <button onclick="updatePaymentStatus(@Model.Id, 'Completed')"
+                        class="inline-flex items-center px-4 py-2 bg-black hover:bg-gray-800 text-white rounded-lg transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Mark as Completed
+                </button>
+            }
+            <a href="@Url.Action("Payments", "Admin")" 
+               class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Payments
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <!-- Header -->
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <h1 class="text-xl font-semibold text-gray-900">Transaction Details</h1>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-6">
+            <!-- Payment Information -->
+            <div class="space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-900">Payment Information</h2>
+                    <span class="px-3 py-1 rounded-full text-sm font-medium
+                        @(Model.PaymentStatus == "Completed" ? "bg-green-100 text-green-800" : 
+                          Model.PaymentStatus == "Pending" ? "bg-yellow-100 text-yellow-800" : 
+                          "bg-red-100 text-red-800")">
+                        @Model.PaymentStatus
+                    </span>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Transaction ID</div>
+                        <div class="text-sm font-medium text-gray-900">@Model.TransactionId</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Amount</div>
+                        <div class="text-sm font-medium text-gray-900">₱@Model.Amount.ToString("N2")</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Payment Method</div>
+                        <div class="text-sm font-medium text-gray-900">@Model.PaymentMethod</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Payment Date</div>
+                        <div class="text-sm font-medium text-gray-900">@Model.PaymentDate.ToString("MMMM dd, yyyy HH:mm")</div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="col-span-2 pt-4 border-t border-gray-200">
+                            <div class="text-sm text-gray-600 mb-2">Notes</div>
+                            <div class="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">@Model.Notes</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Booking Information -->
+            <div class="space-y-6">
+                <div class="pb-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-900">Booking Information</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Booking ID</div>
+                        <div class="text-sm font-medium text-gray-900">
+                            <a href="@Url.Action("BookingDetails", "Admin", new { id = Model.BookingId })" 
+                               class="text-gray-900 hover:text-gray-800">
+                                #@Model.BookingId
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Order Details</div>
+                        <div class="text-sm font-medium text-gray-900">@Model.Booking?.OrderDetails</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-sm text-gray-600">Created Date</div>
+                        <div class="text-sm font-medium text-gray-900">@Model.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updatePaymentStatus(id, status) {
+            if (!confirm('Are you sure you want to mark this payment as ' + status + '?')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("UpdatePaymentStatus", "Admin")',
+                type: 'POST',
+                data: { id: id, status: status },
+                success: function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to update payment status: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred while updating the payment status.');
+                }
+            });
+        }
+    </script>
+}

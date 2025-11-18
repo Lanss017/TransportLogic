@@ -1,0 +1,157 @@
+@model IEnumerable<TransportHub.Models.Payment>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Payment Management";
+}
+
+<div class="container pt-24 px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Payment Management</h1>
+        <p class="mt-2 text-gray-600">Manage and track all booking payments in the transport management system.</p>
+    </div>
+
+    <!-- Payment Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <!-- Total Payments -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Total Payments</h3>
+            <p class="text-3xl font-bold text-indigo-600">₱@Model.Sum(p => p.Amount).ToString("N2")</p>
+            <p class="text-sm text-gray-500 mt-1">Across all transactions</p>
+        </div>
+
+        <!-- Pending Payments -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Pending Payments</h3>
+            <p class="text-3xl font-bold text-yellow-600">@Model.Count(p => p.PaymentStatus == "Pending")</p>
+            <p class="text-sm text-gray-500 mt-1">Awaiting completion</p>
+        </div>
+
+        <!-- Completed Payments -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Completed Payments</h3>
+            <p class="text-3xl font-bold text-green-600">@Model.Count(p => p.PaymentStatus == "Completed")</p>
+            <p class="text-sm text-gray-500 mt-1">Successfully processed</p>
+        </div>
+
+        <!-- Success Rate -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Success Rate</h3>
+            @{
+                var total = Model.Count();
+                var completed = Model.Count(p => p.PaymentStatus == "Completed");
+                var rate = total > 0 ? ((double)completed / total) * 100 : 0;
+            }
+            <p class="text-3xl font-bold text-blue-600">@rate.ToString("N1")%</p>
+            <p class="text-sm text-gray-500 mt-1">Payment completion rate</p>
+        </div>
+    </div>
+
+    <!-- Payment Transactions -->
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div class="sm:flex sm:items-center p-6 pb-4">
+            <div class="sm:flex-auto">
+                <h2 class="text-xl font-semibold text-gray-900">Payment Transactions</h2>
+                <p class="mt-2 text-sm text-gray-700">A comprehensive list of all payment transactions in the system.</p>
+            </div>
+            <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+                <button onclick="exportPayments()" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Export Data
+                </button>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transaction ID</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking Details</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Method</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th scope="col" class="relative px-6 py-3">
+                            <span class="sr-only">Actions</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var payment in Model.OrderByDescending(p => p.PaymentDate))
+                    {
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">@payment.TransactionId</div>
+                                <div class="text-sm text-gray-500">#@payment.Id</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    <a href="@Url.Action("BookingDetails", "Admin", new { id = payment.BookingId })" class="text-indigo-600 hover:text-indigo-900">
+                                        Booking #@payment.BookingId
+                                    </a>
+                                </div>
+                                <div class="text-sm text-gray-500">@payment.Booking?.OrderDetails</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">₱@payment.Amount.ToString("N2")</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">@payment.PaymentMethod</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                    @(payment.PaymentStatus == "Completed" ? "bg-green-100 text-green-800" : 
+                                    payment.PaymentStatus == "Pending" ? "bg-yellow-100 text-yellow-800" : 
+                                    "bg-red-100 text-red-800")">
+                                    @payment.PaymentStatus
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">@payment.PaymentDate.ToString("MMM d, yyyy")</div>
+                                <div class="text-xs text-gray-500">@payment.PaymentDate.ToString("HH:mm")</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                @if (payment.PaymentStatus == "Pending")
+                                {
+                                    <button onclick="updatePaymentStatus(@payment.Id, 'Completed')"
+                                            class="text-green-600 hover:text-green-900 mr-3">Complete</button>
+                                }
+                                <a href="@Url.Action("PaymentDetails", "Admin", new { id = payment.Id })" 
+                                   class="text-indigo-600 hover:text-indigo-900">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function exportPayments() {
+            window.location.href = '@Url.Action("ExportPayments", "Admin")';
+        }
+
+        function updatePaymentStatus(id, status) {
+            if (!confirm('Are you sure you want to mark this payment as ' + status + '?')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("UpdatePaymentStatus", "Admin")',
+                type: 'POST',
+                data: { id: id, status: status },
+                success: function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to update payment status: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred while updating the payment status.');
+                }
+            });
+        }
+    </script>
+}

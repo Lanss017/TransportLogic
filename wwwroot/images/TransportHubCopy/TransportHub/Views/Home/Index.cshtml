@@ -1,0 +1,324 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+<!-- hero seciton -->
+<div class="relative bg-gradient-to-r from-purple-600 to-blue-600 h-screen text-white overflow-hidden">
+    <div class="absolute inset-0">
+        <img src="~/images/homelogo.jpg" alt="Background Image" class="object-cover object-center w-full h-full" />
+        <div class="absolute inset-0 bg-black opacity-50"></div>
+    </div>
+
+    <div class="relative z-10 flex flex-col justify-center items-center h-full text-center">
+        <h1 class="text-5xl font-bold leading-tight mb-4">Welcome to Transport Hub</h1>
+        <p class="text-lg text-gray-300 mb-8">Experience fast, smart, and reliable transport management—all in one place!</p>
+        <a href="#" class="bg-white text-gray-900 hover:bg-yellow-300 py-2 px-6 rounded-full text-lg font-semibold transition duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg">Get Started</a>
+    </div>
+</div>
+
+
+<!-- our services section -->
+<section class="py-10" id="services">
+    <div class="container mx-auto px-4">
+        <h2 class="text-5xl font-bold text-gray-800 mb-8 text-center">Our Services</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <img src="~/images/c.jpg" alt="wheat flour grinding"
+                     class="w-full h-64 object-cover">
+                <div class="p-6 text-center">
+                    <h3 class="text-xl font-medium text-gray-800 mb-2">Real-Time Fleet Tracking</h3>
+                    <p class="text-gray-700 text-base">
+                        Stay in control of your fleet with live GPS tracking. Monitor vehicle locations, fuel usage, and driver activity in real time. Get instant updates on routes, speed, and unexpected delays to ensure smooth and secure transportation operations.
+                    </p>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <img src="~/images/cars.jpg" alt="Coffee"
+                     class="w-full h-64 object-cover">
+                <div class="p-6 text-center">
+                    <h3 class="text-xl font-medium text-gray-800 mb-2"> Route Optimization</h3>
+                    <p class="text-gray-700 text-base">
+                        Save time and reduce costs with smart route planning. TransportHub calculates the most efficient routes based on traffic, distance, and delivery schedules. Minimize fuel expenses, avoid congestion, and ensure on-time deliveries with optimized navigation.
+                    </p>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <img src="~/images/freight.jpg" alt="Coffee"
+                     class="w-full h-64 object-cover">
+                <div class="p-6 text-center">
+                    <h3 class="text-xl font-medium text-gray-800 mb-2">Driver & Vehicle Management</h3>
+                    <p class="text-gray-700 text-base">
+                        Keep your fleet running efficiently by managing drivers and vehicles in one place. Track driver performance, maintain detailed vehicle records, schedule maintenance, and ensure compliance with safety regulations.
+                    </p>
+
+                </div>
+            </div>
+          
+
+        </div>
+    </div>
+</section>
+
+<!-- about us -->
+<section class="py-24 relative">
+    <div class="w-full max-w-7xl px-4 md:px-5 lg:px-5 mx-auto">
+        <div class="w-full justify-start items-center gap-12 grid lg:grid-cols-2 grid-cols-1">
+            <div class="w-full justify-center items-start gap-6 grid sm:grid-cols-2 grid-cols-1 lg:order-first order-last">
+                <div class="pt-24 lg:justify-center sm:justify-end justify-start items-start gap-2.5 flex">
+                    <img class="w-full h-80 sm:h-96 rounded-xl object-cover" src="~/images/Truck.jpg" alt="about Us image" />
+                </div>
+                <img class="w-full h-80 sm:h-96 sm:ml-0 ml-auto rounded-xl object-cover" src="~/images/cargo.jpeg"
+                     alt="about Us image" />
+            </div>
+            <div class="w-full flex-col justify-center lg:items-start items-center gap-10 inline-flex">
+                <div class="w-full flex-col justify-center items-start gap-8 flex">
+                    <div class="w-full flex-col justify-start lg:items-start items-center gap-3 flex">
+                        <h2 class="text-gray-900 text-4xl font-bold font-manrope leading-normal lg:text-start text-center">
+                            Empowering Each Other to Succeed
+                        </h2>
+                        <p class="text-gray-500 text-base font-normal leading-relaxed lg:text-start text-center">
+                            Every project we've undertaken has been a collaborative effort, where every person
+                            involved has left their mark. Together, we've not only constructed buildings but also
+                            built enduring connections that define our success story.
+                        </p>
+                    </div>
+                    <div class="w-full lg:justify-start justify-center items-center sm:gap-10 gap-5 inline-flex">
+                        <div class="flex-col justify-start items-start inline-flex">
+                            <h3 class="text-gray-900 text-4xl font-bold font-manrope leading-normal">33+</h3>
+                            <h6 class="text-gray-500 text-base font-normal leading-relaxed">Years of Experience</h6>
+                        </div>
+                        <div class="flex-col justify-start items-start inline-flex">
+                            <h4 class="text-gray-900 text-4xl font-bold font-manrope leading-normal">125+</h4>
+                            <h6 class="text-gray-500 text-base font-normal leading-relaxed">Successful Projects</h6>
+                        </div>
+                        <div class="flex-col justify-start items-start inline-flex">
+                            <h4 class="text-gray-900 text-4xl font-bold font-manrope leading-normal">52+</h4>
+                            <h6 class="text-gray-500 text-base font-normal leading-relaxed">Happy Clients</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- why us  -->
+<section class="text-gray-700 body-font mt-10">
+    <div class="flex justify-center text-3xl font-bold text-gray-800 text-center">
+        Why Us?
+    </div>
+    <div class="container px-5 py-12 mx-auto">
+        <div class="flex flex-wrap text-center justify-center">
+            <div class="p-4 md:w-1/4 sm:w-1/2">
+                <div class="px-4 py-6 transform transition duration-500 hover:scale-110">
+                    <div class="flex justify-center">
+                        <img src="https://image3.jdomni.in/banner/13062021/58/97/7C/E53960D1295621EFCB5B13F335_1623567851299.png?output-format=webp" class="w-32 mb-3">
+                    </div>
+                    <h2 class="title-font font-regular text-2xl text-gray-900">Latest Milling Machinery</h2>
+                </div>
+            </div>
+
+            <div class="p-4 md:w-1/4 sm:w-1/2">
+                <div class="px-4 py-6 transform transition duration-500 hover:scale-110">
+                    <div class="flex justify-center">
+                        <img src="https://image2.jdomni.in/banner/13062021/3E/57/E8/1D6E23DD7E12571705CAC761E7_1623567977295.png?output-format=webp" class="w-32 mb-3">
+                    </div>
+                    <h2 class="title-font font-regular text-2xl text-gray-900">Reasonable Rates</h2>
+                </div>
+            </div>
+
+            <div class="p-4 md:w-1/4 sm:w-1/2">
+                <div class="px-4 py-6 transform transition duration-500 hover:scale-110">
+                    <div class="flex justify-center">
+                        <img src="https://image3.jdomni.in/banner/13062021/16/7E/7E/5A9920439E52EF309F27B43EEB_1623568010437.png?output-format=webp" class="w-32 mb-3">
+                    </div>
+                    <h2 class="title-font font-regular text-2xl text-gray-900">Time Efficiency</h2>
+                </div>
+            </div>
+
+            <div class="p-4 md:w-1/4 sm:w-1/2">
+                <div class="px-4 py-6 transform transition duration-500 hover:scale-110">
+                    <div class="flex justify-center">
+                        <img src="https://image3.jdomni.in/banner/13062021/EB/99/EE/8B46027500E987A5142ECC1CE1_1623567959360.png?output-format=webp" class="w-32 mb-3">
+                    </div>
+                    <h2 class="title-font font-regular text-2xl text-gray-900">Expertise in Industry</h2>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Book Vehicle -->
+<section class="p-4 py-20">
+    <div class="w-full max-w-7xl mx-auto">
+        <div class="flex flex-col gap-8">
+            <div class="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
+                <h2 class="text-3xl lg:text-5xl pb-4">
+                    Featured products
+                </h2>
+                <div class="flex gap-4 text-xl">
+                    <a href="" class="p-2 px-4 border border-black hover:bg-black hover:text-white rounded-full">
+                        All
+                    </a>
+                    <a href="" class="p-2 px-4 border border-black bg-black text-white rounded-full">
+                        New arrival
+                    </a>
+                    <a href="" class="p-2 px-4 border border-black hover:bg-black hover:text-white rounded-full">
+                        Best seller
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <a href="" class="w-full flex flex-col gap-2">
+                    <div class="max-h-[300px] md:max-h-[400px] overflow-hidden rounded-xl shadow-xl relative">
+                        <i class="flex items-center justify-center text-white rounded-full bg-black p-2 bi bi-arrow-up-right absolute top-4 right-4"></i>
+                        <img class="w-full"
+                             src="https://images.unsplash.com/photo-1566206091558-7f218b696731?q=80&w=3464&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                             alt="">
+                    </div>
+                    <h3 class="text-2xl pt-4 flex flex-col lg:flex-row lg:items-center">
+                        White dress <span class="lg:ml-auto text-yellow-700 font-bold">240$</span>
+                    </h3>
+                    <div class="flex gap-2">
+                        <div class="rounded-full w-[20px] h-[20px] bg-white border shadow"></div>
+                        <div class="rounded-full w-[20px] h-[20px] bg-gray-200 border shadow"></div>
+                    </div>
+                </a>
+                <a href="" class="w-full flex flex-col gap-2">
+                    <div class="max-h-[300px] md:max-h-[400px] overflow-hidden rounded-xl shadow-xl relative">
+                        <i class="flex items-center justify-center text-white rounded-full bg-black p-2 bi bi-arrow-up-right absolute top-4 right-4"></i>
+                        <img class="w-full"
+                             src="https://images.unsplash.com/photo-1608748010899-18f300247112?q=80&w=3464&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                             alt="">
+                    </div>
+                    <h3 class="text-2xl pt-4 flex flex-col lg:flex-row lg:items-center">
+                        Brown dress <span class="lg:ml-auto text-yellow-700 font-bold">629.99$</span>
+                    </h3>
+                    <div class="flex gap-2">
+                        <div class="rounded-full w-[20px] h-[20px] bg-amber-800 border shadow"></div>
+                        <div class="rounded-full w-[20px] h-[20px] bg-orange-200 border shadow"></div>
+                    </div>
+                </a>
+                <a href="" class="w-full hidden md:flex flex-col gap-2">
+                    <div class="max-h-[300px] md:max-h-[400px] overflow-hidden rounded-xl shadow-xl relative">
+                        <i class="flex items-center justify-center text-white rounded-full bg-black p-2 bi bi-arrow-up-right absolute top-4 right-4"></i>
+                        <img class="w-full"
+                             src="https://images.unsplash.com/photo-1625204614387-6509254d5b02?q=80&w=3024&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                             alt="">
+                    </div>
+                    <h3 class="text-2xl pt-4 flex flex-col lg:flex-row lg:items-center">
+                        Lorem dress <span class="lg:ml-auto text-yellow-700 font-bold">742.30$</span>
+                    </h3>
+                    <div class="flex gap-2">
+                        <div class="rounded-full w-[20px] h-[20px] bg-pink-600 border shadow"></div>
+                        <div class="rounded-full w-[20px] h-[20px] bg-lime-500 border shadow"></div>
+                    </div>
+                </a>
+            </div>
+
+            <a href="" class="p-2 px-4 border border-black hover:bg-black hover:text-white rounded-full mx-auto text-xl">
+                See all products <i class="bi bi-arrow-up-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Visit us section -->
+<section class="bg-gray-100">
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:py-10 lg:px-8">
+        <div class="max-w-2xl lg:max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-extrabold text-gray-900" id="contactUs">Visit Our Location</h2>
+            <p class="mt-3 text-lg text-gray-500">Let us serve you the best</p>
+        </div>
+        <div class="mt-8 lg:mt-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <div class="max-w-full mx-auto rounded-lg overflow-hidden">
+                        <div class="border-t border-gray-200 px-6 py-4">
+                            <h3 class="text-lg font-bold text-gray-900">Contact</h3>
+                            <p class="mt-1 font-bold text-gray-600">
+                                <a href="tel:+123">
+                                    Phone: +64
+                                    9855259431
+                                </a>        
+                            </p>
+                            <a class="flex m-1" href="tel:+09855259431">
+                                <div class="flex-shrink-0">
+                                    <div class="flex items-center justify-between h-10 w-30 rounded-md bg-gray-800 text-white p-2">
+                                        <!-- Heroicon name: phone -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                                        </svg>
+                                        Call now
+                                    </div>
+                                </div>
+
+                            </a>
+                        </div>
+                        <div class="px-6 py-4">
+                            <h3 class="text-lg font-medium text-gray-900">Our Address</h3>
+                            <p class="mt-1 text-gray-600">New, Matina Pangi Rd, Davao City, Davao del Sur</p>
+                        </div>
+                        <div class="border-t border-gray-200 px-6 py-4">
+                            <h3 class="text-lg font-medium text-gray-900">Hours</h3>
+                            <p class="mt-1 text-gray-600">Monday - Sunday : 8am - 9pm</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-lg overflow-hidden order-none sm:order-first">
+                    <div class="mapouter">
+                        <div class="gmap_canvas"><iframe class="gmap_iframe" width="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://maps.google.com/maps?width=600&amp;height=450&amp;hl=en&amp;q=University of Mindanao - Matina&amp;t=&amp;z=14&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"></iframe><a href="https://sprunkin.com/">Sprunki</a></div><style>
+                                                                                                                                                                                                                                                                                                                                                                                             .mapouter {
+                                                                                                                                                                                                                                                                                                                                                                                                 position: relative;
+                                                                                                                                                                                                                                                                                                                                                                                                 text-align: right;
+                                                                                                                                                                                                                                                                                                                                                                                                 width: 100%;
+                                                                                                                                                                                                                                                                                                                                                                                                 height: 450px;
+                                                                                                                                                                                                                                                                                                                                                                                             }
+
+                                                                                                                                                                                                                                                                                                                                                                                             .gmap_canvas {
+                                                                                                                                                                                                                                                                                                                                                                                                 overflow: hidden;
+                                                                                                                                                                                                                                                                                                                                                                                                 background: none !important;
+                                                                                                                                                                                                                                                                                                                                                                                                 width: 100%;
+                                                                                                                                                                                                                                                                                                                                                                                                 height: 450px;
+                                                                                                                                                                                                                                                                                                                                                                                             }
+
+                                                                                                                                                                                                                                                                                                                                                                                             .gmap_iframe {
+                                                                                                                                                                                                                                                                                                                                                                                                 height: 450px !important;
+                                                                                                                                                                                                                                                                                                                                                                                             }</style>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+<!-- footer -->
+<section>
+    <footer class="bg-gray-200 text-white py-4 px-3">
+        <div class="container mx-auto flex flex-wrap items-center justify-between">
+            <div class="w-full md:w-1/2 md:text-center md:mb-4 mb-8">
+                <p class="text-xs text-gray-400 md:text-sm">Copyright 2024 &copy; All Rights Reserved</p>
+            </div>
+            <div class="w-full md:w-1/2 md:text-center md:mb-0 mb-8">
+                <ul class="list-reset flex justify-center flex-wrap text-xs md:text-sm gap-3">
+                    <li><a href="#contactUs" class="text-gray-400 hover:text-white">Contact</a></li>
+                    <li class="mx-4"><a href="/privacy" class="text-gray-400 hover:text-white">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+</section>
+
+<script>
+    document.getElementById("hamburger").onclick = function toggleMenu() {
+        const navToggle = document.getElementsByClassName("toggle");
+        for (let i = 0; i < navToggle.length; i++) {
+          navToggle.item(i).classList.toggle("hidden");
+        }
+      };
+</script>

@@ -1,0 +1,140 @@
+@model List<TransportHub.Models.ShipmentRecord>
+
+@{
+    ViewData["Title"] = "Optimized Route";
+}
+
+<div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <!-- Header Section -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="bg-white rounded-lg shadow-sm p-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Optimized Delivery Route</h1>
+                <p class="mt-1 text-sm text-gray-500">Starting from TransportHub HQ</p>
+            </div>
+            <button onclick="window.location.href='@Url.Action("Index", "Home")'" 
+                    class="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                Start New Route
+            </button>
+        </div>
+    </div>
+
+    <!-- Route Summary -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Total Distance -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-100 rounded-lg">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Total Distance</p>
+                            <p class="text-2xl font-bold text-gray-900">@ViewBag.TotalDistance km</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estimated Duration -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-100 rounded-lg">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Estimated Duration</p>
+                            <p class="text-2xl font-bold text-gray-900">@ViewBag.EstimatedDuration</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Stops -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-purple-100 rounded-lg">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Total Stops</p>
+                            <p class="text-2xl font-bold text-gray-900">@Model.Count</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Route Details -->
+    <div class="max-w-7xl mx-auto">
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="space-y-6">
+                <!-- Starting Point -->
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0 w-8 h-8 bg-black rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold">S</span>
+                    </div>
+                    <div class="flex-grow">
+                        <h3 class="text-lg font-semibold text-gray-900">Starting Point</h3>
+                        <p class="text-gray-600">3H8W+7HQ, New, Matina Pangi Rd</p>
+                        <p class="text-gray-500">Davao City, Davao del Sur</p>
+                        <p class="text-sm text-gray-400 mt-1">ETA: @DateTime.Now.ToString("h:mm tt")</p>
+                    </div>
+                </div>
+
+                <!-- Route Stops -->
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var shipment = Model[i];
+                    <div class="flex items-start space-x-4">
+                        <div class="relative">
+                            <div class="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold">@(i + 1)</span>
+                            </div>
+                            @if (i < Model.Count - 1)
+                            {
+                                <div class="absolute top-8 left-4 w-0.5 h-full -ml-px bg-gray-200"></div>
+                            }
+                        </div>
+                        <div class="flex-grow p-4 border border-gray-100 rounded-lg">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Delivery to @shipment.ReceiverName</h3>
+                                    <p class="text-gray-600">@shipment.ReceiverAddress</p>
+                                    <p class="text-gray-500">@shipment.ReceiverCity</p>
+                                </div>
+                                <div class="md:text-right">
+                                    <p class="text-sm text-gray-500">Tracking #: @shipment.ShipmentTrackingNumber</p>
+                                    <p class="text-sm font-medium text-gray-900 mt-1">
+                                        ETA: @shipment.DeliveryStartDate.ToString("h:mm tt")
+                                    </p>
+                                    <p class="text-sm text-gray-500">@(ViewBag.Distances?[i]) km from previous stop</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 flex justify-end space-x-4">
+                <button onclick="window.print()" 
+                        class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                    Print Route
+                </button>
+                <a href="https://www.google.com/maps/dir/?api=1&origin=3H8W%2B7HQ&destination=@Model.Last().ReceiverAddress"
+                   target="_blank"
+                   class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    Open in Google Maps
+                </a>
+            </div>
+        </div>
+    </div>
+</div> 

@@ -1,0 +1,171 @@
+@model TransportHub.Models.ViewModels.BookingDetailsViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Booking Details";
+}
+
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header with Back Button -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Booking Details</h1>
+            <a href="@Url.Action("Bookings", "Admin")" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-white bg-black hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to Bookings
+            </a>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <!-- Booking Information Card -->
+            <div class="md:col-span-2">
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                    <div class="px-6 py-5 border-b border-gray-200 bg-gray-50">
+                        <h2 class="text-xl font-semibold text-gray-900">Booking Information</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-500">Tracking Number</label>
+                                <p class="mt-1 text-lg font-semibold text-gray-900">@Model.Booking.ShipmentTrackingNumber</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-500">Status</label>
+                                <span class="mt-1 inline-flex px-3 py-1 rounded-full text-sm font-medium
+                                    @(Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-100 text-green-800" :
+                                    Model.Booking.ShipmentStatus == "Pending" ? "bg-yellow-100 text-yellow-800" :
+                                    Model.Booking.ShipmentStatus == "In Transit" ? "bg-blue-100 text-blue-800" :
+                                    "bg-gray-100 text-gray-800")">
+                                    @Model.Booking.ShipmentStatus
+                                </span>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-500">Carrier</label>
+                                <p class="mt-1 text-gray-900">@Model.Booking.ShipmentCarrier</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-500">Expected Delivery</label>
+                                <p class="mt-1 text-gray-900">@Model.Booking.ExpectedDeliveryDate?.ToString("MMM dd, yyyy")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipment Details Card -->
+                @if (Model.ShipmentRecord != null)
+                {
+                    <div class="mt-8 bg-white shadow-lg rounded-lg overflow-hidden">
+                        <div class="px-6 py-5 border-b border-gray-200 bg-gray-50">
+                            <h2 class="text-xl font-semibold text-gray-900">Shipment Details</h2>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Sender Information -->
+                                <div class="space-y-6">
+                                    <div>
+                                        <h3 class="text-lg font-medium text-gray-900">Sender Information</h3>
+                                        <div class="mt-4 space-y-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-500">Name</label>
+                                                <p class="mt-1 text-gray-900">@Model.ShipmentRecord.SenderName</p>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-500">Address</label>
+                                                <p class="mt-1 text-gray-900">@Model.ShipmentRecord.SenderAddress</p>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-500">Contact</label>
+                                                <p class="mt-1 text-gray-900">
+                                                    Phone: @Model.ShipmentRecord.PhoneNumber<br />
+                                                    Email: @Model.ShipmentRecord.Email
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Receiver Information -->
+                                <div class="space-y-6">
+                                    <div>
+                                        <h3 class="text-lg font-medium text-gray-900">Receiver Information</h3>
+                                        <div class="mt-4 space-y-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-500">Name</label>
+                                                <p class="mt-1 text-gray-900">@Model.ShipmentRecord.ReceiverName</p>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-500">Address</label>
+                                                <p class="mt-1 text-gray-900">@Model.ShipmentRecord.ReceiverAddress</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Side Panel -->
+            <div class="space-y-8">
+                <!-- Quick Actions Card -->
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                    <div class="px-6 py-5 border-b border-gray-200 bg-gray-50">
+                        <h2 class="text-xl font-semibold text-gray-900">Quick Actions</h2>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <button onclick="window.print()" class="w-full inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                            </svg>
+                            Print Details
+                        </button>
+                        @if (Model.ShipmentRecord != null)
+                        {
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=@Uri.EscapeDataString(Model.ShipmentRecord.ReceiverAddress)"
+                               target="_blank"
+                               class="w-full inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                                </svg>
+                                View on Map
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Delivery Timeline -->
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                    <div class="px-6 py-5 border-b border-gray-200 bg-gray-50">
+                        <h2 class="text-xl font-semibold text-gray-900">Timeline</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="flow-root">
+                            <ul class="-mb-8">
+                                <li class="relative pb-8">
+                                    <div class="relative flex items-center space-x-3">
+                                        <div>
+                                            <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                                <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-sm text-gray-500">
+                                                <span class="font-medium text-gray-900">Booking Created</span>
+                                                <span class="ml-2 text-gray-500">@Model.Booking.CreatedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

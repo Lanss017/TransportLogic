@@ -1,0 +1,241 @@
+@model IEnumerable<TransportHub.Models.RouteOptimization>
+@{
+    ViewData["Title"] = "Delivery Schedule";
+    Layout = "~/Views/Shared/_DriverLayout.cshtml";
+
+    var today = DateTime.Today;
+    var thisWeekStart = today.AddDays(-(int)today.DayOfWeek);
+    var thisWeekEnd = thisWeekStart.AddDays(6);
+    
+    var weeklyRoutes = Model.Where(r => r.RouteDate.Date >= thisWeekStart && r.RouteDate.Date <= thisWeekEnd)
+                            .OrderBy(r => r.RouteDate)
+                            .GroupBy(r => r.RouteDate.Date);
+}
+
+<div class="p-6">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Delivery Schedule</h1>
+        <p class="mt-2 text-gray-600">View and manage your upcoming deliveries</p>
+    </div>
+
+    <!-- Today's Schedule Card -->
+    <div class="mb-8 bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-semibold text-gray-900">Today's Schedule</h2>
+                <span class="text-lg text-gray-600">@DateTime.Now.ToString("dddd, MMMM d")</span>
+            </div>
+
+            @{
+                var todayRoutes = Model.Where(r => r.RouteDate.Date == today);
+                // Get all assigned routes regardless of date
+                var assignedRoutes = Model.Where(r => r.RouteStatus == "Assigned" || r.RouteStatus == "Active" || r.RouteStatus == "In Progress");
+            }
+
+            @if (todayRoutes.Any())
+            {
+                foreach (var route in todayRoutes)
+                {
+                    <div class="bg-gray-50 rounded-lg p-6 mb-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-medium">Route #@route.Id</h3>
+                                    <p class="text-gray-600">@route.OptimizedStops.Count stops • @route.TotalDistance.ToString("F1") km</p>
+                                </div>
+                            </div>
+                            <span class="px-4 py-2 rounded-full text-sm font-medium @(route.RouteStatus == "Completed" ? "bg-emerald-100 text-emerald-800" : route.RouteStatus == "Active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                @route.RouteStatus
+                            </span>
+                        </div>
+
+                        <div class="space-y-4">
+                            @foreach (var stop in route.OptimizedStops)
+                            {
+                                <div class="flex items-center space-x-4">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-medium text-gray-700">
+                                        @stop.SequenceNumber
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="font-medium text-gray-900">@stop.ReceiverName</p>
+                                        <p class="text-sm text-gray-600">@stop.Address</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-medium text-gray-900">@stop.EstimatedArrivalTime.ToString("HH:mm")</p>
+                                        <p class="text-sm text-gray-500">Estimated</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else if (assignedRoutes.Any())
+            {
+                <div class="bg-gray-50 rounded-lg p-6 mb-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900">No deliveries scheduled for today</h3>
+                            <p class="text-gray-600">You have @assignedRoutes.Count() assigned routes for other dates</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 space-y-4">
+                        @foreach (var route in assignedRoutes.Take(3))
+                        {
+                            <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                                <div>
+                                    <p class="font-medium text-gray-900">Route #@route.Id</p>
+                                    <p class="text-sm text-gray-600">@route.RouteDate.ToString("dddd, MMMM d")</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium @(route.RouteStatus == "Completed" ? "bg-emerald-100 text-emerald-800" : route.RouteStatus == "Active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                    @route.RouteStatus
+                                </span>
+                            </div>
+                        }
+                        
+                        @if (assignedRoutes.Count() > 3)
+                        {
+                            <p class="text-sm text-gray-500 text-center">+ @(assignedRoutes.Count() - 3) more routes</p>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-8 text-gray-500">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">No deliveries scheduled for today</h3>
+                    <p class="mt-1 text-sm text-gray-500">Check your weekly schedule below for upcoming deliveries.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Weekly Calendar -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-semibold text-gray-900">Weekly Schedule</h2>
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-600">@thisWeekStart.ToString("MMM d") - @thisWeekEnd.ToString("MMM d, yyyy")</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-4">
+                @for (var date = thisWeekStart; date <= thisWeekEnd; date = date.AddDays(1))
+                {
+                    var isToday = date.Date == today;
+                    // Include all routes for this day, including completed ones
+                    var dayRoutes = Model.Where(r => r.RouteDate.Date == date.Date);
+                    // Get completed routes separately
+                    var completedRoutes = dayRoutes.Where(r => r.RouteStatus == "Completed");
+                    
+                    <div class="@(isToday ? "border-2 border-blue-500" : "border border-gray-200") rounded-lg p-4">
+                        <div class="text-center mb-4">
+                            <p class="text-sm font-medium text-gray-500">@date.ToString("ddd")</p>
+                            <p class="text-xl font-semibold @(isToday ? "text-blue-600" : "text-gray-900")">@date.Day</p>
+                        </div>
+
+                        @if (dayRoutes.Any())
+                        {
+                            foreach (var route in dayRoutes)
+                            {
+                                <div class="mb-2 p-2 bg-gray-50 rounded text-sm">
+                                    <p class="font-medium text-gray-900">Route #@route.Id</p>
+                                    <p class="text-gray-600">@route.OptimizedStops.Count stops</p>
+                                    <div class="flex justify-between items-center">
+                                        <p class="text-gray-500 text-xs">@route.EstimatedDuration.ToString(@"hh\:mm")</p>
+                                        <span class="px-2 py-0.5 text-xs rounded-full @(route.RouteStatus == "Completed" ? "bg-green-50 text-green-700" : 
+                                                                                        route.RouteStatus == "Active" ? "bg-blue-50 text-blue-700" : 
+                                                                                        route.RouteStatus == "Assigned" ? "bg-blue-50 text-blue-700" : 
+                                                                                        route.RouteStatus == "Pending" ? "bg-yellow-50 text-yellow-700" : 
+                                                                                        "bg-gray-100 text-gray-700")">
+                                            @route.RouteStatus
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center text-sm text-gray-500">
+                                <p>No deliveries</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Deliveries -->
+    <div class="mt-8 bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        <div class="p-6">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">All Deliveries</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Route</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stops</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 bg-gray-50"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach (var route in Model.OrderByDescending(r => r.RouteDate))
+                        {
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">@route.RouteDate.ToString("MMM d, yyyy")</div>
+                                    <div class="text-sm text-gray-500">@route.RouteDate.ToString("HH:mm")</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">Route #@route.Id</div>
+                                    <div class="text-sm text-gray-500">@route.TotalDistance.ToString("F1") km</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">@route.OptimizedStops.Count locations</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    @route.EstimatedDuration.ToString(@"hh\:mm")
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full @(route.RouteStatus == "Completed" ? "bg-green-50 text-green-700" : 
+                                                                                                               route.RouteStatus == "Active" ? "bg-blue-50 text-blue-700" : 
+                                                                                                               route.RouteStatus == "Assigned" ? "bg-blue-50 text-blue-700" : 
+                                                                                                               route.RouteStatus == "Pending" ? "bg-yellow-50 text-yellow-700" : 
+                                                                                                               "bg-gray-100 text-gray-700")">
+                                        @route.RouteStatus
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <a href="@Url.Action("ViewRoute", "Driver", new { id = route.Id })" class="text-black hover:text-gray-800">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Add any JavaScript functionality here
+    </script>
+}

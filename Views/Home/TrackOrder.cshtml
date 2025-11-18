@@ -1,0 +1,271 @@
+@model TransportHub.Models.ViewModels.BookingDetailsViewModel
+
+@{
+    ViewData["Title"] = "Track Order";
+    
+    // Generate Google Maps URL with sender and receiver addresses
+    var addresses = new List<string>();
+    
+    // Add sender address if available
+    if (Model.ShipmentRecord != null && !string.IsNullOrEmpty(Model.ShipmentRecord.SenderAddress))
+    {
+        addresses.Add(Model.ShipmentRecord.SenderAddress);
+    }
+    
+    // Add receiver address if available
+    if (Model.ShipmentRecord != null && !string.IsNullOrEmpty(Model.ShipmentRecord.ReceiverAddress))
+    {
+        addresses.Add(Model.ShipmentRecord.ReceiverAddress);
+    }
+    
+    var mapUrl = $"https://www.google.com/maps/dir/{string.Join("/", addresses.Select(Uri.EscapeDataString))}";
+}
+
+<div class="min-h-screen bg-gray-50">
+    <div class="container mx-auto px-4 py-8 pt-[130px]">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Track Shipment</h1>
+            <p class="mt-2 text-sm text-gray-600">Monitor your shipment's journey in real-time</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Tracking Information -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <!-- Tracking Header -->
+                    <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-semibold text-gray-900">
+                                    Tracking #: @Model.Booking.ShipmentTrackingNumber
+                                </h2>
+                                <p class="mt-1 text-sm text-gray-500">Order placed on @Model.Booking.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                            </div>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                @(Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-100 text-green-800" :
+                                Model.Booking.ShipmentStatus == "In Transit" ? "bg-blue-100 text-blue-800" :
+                                "bg-yellow-100 text-yellow-800")">
+                                <span class="h-2 w-2 mr-2 rounded-full
+                                    @(Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-400" :
+                                    Model.Booking.ShipmentStatus == "In Transit" ? "bg-blue-400" :
+                                    "bg-yellow-400")"></span>
+                                @Model.Booking.ShipmentStatus
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Route Overview Section -->
+                    <div class="px-6 py-6">
+                        <h3 class="text-base font-semibold text-gray-900 mb-4">Shipment Journey</h3>
+                        
+                        <div class="py-4">
+                            <div class="relative">
+                                <!-- Vertical Line -->
+                                <div class="absolute left-5 top-10 bottom-10 w-0.5 bg-gray-300"></div>
+                                
+                                <!-- Order Placed -->
+                                <div class="flex items-center mb-8">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white font-bold z-10">
+                                        1
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="flex items-center space-x-2">
+                                            <p class="font-semibold text-gray-800">Order Placed</p>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                Completed
+                                            </span>
+                                        </div>
+                                        <p class="text-gray-600">Your order has been confirmed and is being processed</p>
+                                        <p class="text-sm text-green-600 mt-1">@Model.Booking.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Pickup from Sender -->
+                                <div class="flex items-center mb-8">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full @(Model.Booking.ShipmentStatus != "Pending" ? "bg-green-500" : "bg-blue-500") flex items-center justify-center text-white font-bold z-10">
+                                        2
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="flex items-center space-x-2">
+                                            <p class="font-semibold text-gray-800">Pickup from Sender</p>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                @(Model.Booking.ShipmentStatus != "Pending" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800")">
+                                                @(Model.Booking.ShipmentStatus != "Pending" ? "Completed" : "Pending")
+                                            </span>
+                                        </div>
+                                        <p class="text-gray-600">@Model.ShipmentRecord?.SenderAddress</p>
+                                        @if (Model.Booking.ShipmentStatus != "Pending")
+                                        {
+                                            <p class="text-sm text-green-600 mt-1">Package picked up from sender</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-sm text-gray-500 mt-1">Scheduled for pickup</p>
+                                        }
+                                    </div>
+                                </div>
+                                
+                                <!-- In Transit -->
+                                <div class="flex items-center mb-8">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full @(Model.Booking.ShipmentStatus == "In Transit" || Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-500" : "bg-gray-400") flex items-center justify-center text-white font-bold z-10">
+                                        3
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="flex items-center space-x-2">
+                                            <p class="font-semibold text-gray-800">In Transit</p>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                @(Model.Booking.ShipmentStatus == "In Transit" ? "bg-blue-100 text-blue-800" : 
+                                                  Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-100 text-green-800" : 
+                                                  "bg-gray-100 text-gray-800")">
+                                                @(Model.Booking.ShipmentStatus == "In Transit" ? "Active" : 
+                                                  Model.Booking.ShipmentStatus == "Delivered" ? "Completed" : 
+                                                  "Pending")
+                                            </span>
+                                        </div>
+                                        <p class="text-gray-600">Your package is on its way to the destination</p>
+                                        <p class="text-sm @(Model.Booking.ShipmentStatus == "In Transit" ? "text-blue-600" : "text-gray-500") mt-1">
+                                            @(Model.Booking.ShipmentStatus == "In Transit" ? 
+                                              "Currently in transit" : 
+                                              $"Expected: {Model.Booking.ExpectedDeliveryDate?.ToString("MMM dd, yyyy")}")
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Delivery -->
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full @(Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-500" : "bg-gray-400") flex items-center justify-center text-white font-bold z-10">
+                                        4
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="flex items-center space-x-2">
+                                            <p class="font-semibold text-gray-800">Delivery to Destination</p>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                @(Model.Booking.ShipmentStatus == "Delivered" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                                @(Model.Booking.ShipmentStatus == "Delivered" ? "Completed" : "Pending")
+                                            </span>
+                                        </div>
+                                        <p class="text-gray-600">@Model.ShipmentRecord?.ReceiverAddress</p>
+                                        @if (Model.Booking.ShipmentStatus == "Delivered")
+                                        {
+                                            <p class="text-sm text-green-600 mt-1">Package delivered successfully</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-sm text-gray-500 mt-1">Awaiting delivery</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Google Maps Link -->
+                        <div class="mt-6">
+                            <a href="@mapUrl" target="_blank" class="inline-flex items-center px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                </svg>
+                                View Route on Map
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Shipment Details Card (for larger screens) -->
+                <div class="mt-6 bg-white rounded-lg shadow-sm overflow-hidden lg:hidden">
+                    <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Delivery Information</h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-2">Estimated Delivery</h4>
+                                <p class="text-base font-medium">@Model.Booking.ExpectedDeliveryDate?.ToString("MMM dd, yyyy")</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-2">Carrier</h4>
+                                <p class="text-base font-medium">@Model.Booking.ShipmentCarrier</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-2">Vehicle Type</h4>
+                                <p class="text-base font-medium">@Model.ShipmentRecord?.VehicleType</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipment Details Sidebar -->
+            <div class="lg:col-span-1">
+                @if (Model.ShipmentRecord != null)
+                {
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Shipment Details</h3>
+                        </div>
+                        
+                        <div class="px-6 py-4 space-y-6">
+                            <!-- Delivery Information (for sidebar) -->
+                            <div class="hidden lg:block">
+                                <h4 class="text-sm font-medium text-gray-900 mb-3">Delivery Information</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <p class="text-xs text-gray-500">Estimated Delivery</p>
+                                        <p class="text-sm font-medium">@Model.Booking.ExpectedDeliveryDate?.ToString("MMM dd, yyyy")</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Carrier</p>
+                                        <p class="text-sm font-medium">@Model.Booking.ShipmentCarrier</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Sender Information -->
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-3">Sender Information</h4>
+                                <div class="space-y-2">
+                                    <p class="text-sm text-gray-600">@Model.ShipmentRecord.SenderName</p>
+                                    <p class="text-sm text-gray-600">@Model.ShipmentRecord.SenderAddress</p>
+                                    <p class="text-sm text-gray-600">@Model.ShipmentRecord.SenderCity</p>
+                                </div>
+                            </div>
+
+                            <!-- Receiver Information -->
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-3">Receiver Information</h4>
+                                <div class="space-y-2">
+                                    <p class="text-sm text-gray-600">@Model.ShipmentRecord.ReceiverName</p>
+                                    <p class="text-sm text-gray-600">@Model.ShipmentRecord.ReceiverAddress</p>
+                                    <p class="text-sm text-gray-600">@Model.ShipmentRecord.ReceiverCity</p>
+                                </div>
+                            </div>
+
+                            <!-- Vehicle Information -->
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-3">Vehicle Information</h4>
+                                <div class="inline-flex items-center px-3 py-1 rounded-md bg-gray-100 text-gray-700">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.5 16.5a2 2 0 100-4 2 2 0 000 4zM15.5 16.5a2 2 0 100-4 2 2 0 000 4z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17V6a2 2 0 012-2h12a2 2 0 012 2v11M4 17h16"/>
+                                    </svg>
+                                    @Model.ShipmentRecord.VehicleType
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Action Button -->
+                <div class="mt-6">
+                    <a href="@Url.Action("MyBookings", "Home")" 
+                       class="w-full inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-black hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Back to Bookings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

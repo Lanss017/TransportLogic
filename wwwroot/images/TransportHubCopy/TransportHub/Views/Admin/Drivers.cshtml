@@ -1,0 +1,571 @@
+﻿@model IEnumerable<TransportHub.Models.Driver>
+@{
+    ViewData["Title"] = "Driver Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="p-4 bg-white block sm:flex items-center justify-between border-b border-gray-200 lg:mt-1.5">
+    <div class="mb-1 w-full">
+        <div class="mb-4">
+            <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl">Driver Management</h1>
+        </div>
+        <div class="sm:flex">
+            <div class="items-center hidden mb-3 sm:flex sm:divide-x sm:divide-gray-100 sm:mb-0">
+                <form class="lg:pr-3" action="#" method="GET">
+                    <label for="drivers-search" class="sr-only">Search</label>
+                    <div class="relative mt-1 lg:w-64 xl:w-96">
+                        <input type="text" name="search" id="drivers-search" 
+                            class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2" 
+                            placeholder="Search for drivers">
+                    </div>
+                </form>
+            </div>
+            <div class="flex items-center ml-auto space-x-2 sm:space-x-3">
+                <button type="button" onclick="openAddDriverModal()" 
+                    class="inline-flex items-center justify-center w-1/2 px-3 py-2 text-sm font-medium text-center text-black border-2 rounded-lg bg-gray hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 sm:w-auto">
+                    <svg class="w-5 h-5 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    Add Driver
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="flex flex-col h-screen">
+    <div class="overflow-x-auto">
+        <div class="inline-block min-w-full align-middle">
+            <div class="overflow-hidden shadow">
+                <table class="min-w-full divide-y divide-gray-200 table-fixed">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th scope="col" class="p-4">
+                                <div class="flex items-center">
+                                    <input id="checkbox-all" aria-describedby="checkbox-1" type="checkbox" 
+                                        class="w-4 h-4 border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300">
+                                    <label for="checkbox-all" class="sr-only">checkbox</label>
+                                </div>
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                Driver Name
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                License Number
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                Vehicle Type
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                Contact Number
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                Status
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                Current Assignment
+                            </th>
+                            <th scope="col" class="p-4 text-xs font-medium text-left text-gray-500 uppercase">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var driver in Model)
+                            {
+                                <tr class="" data-driver-id="@driver.Id">
+                                    <td class="w-4 p-4">
+                                        <div class="flex items-center">
+                                            <input id="checkbox-@driver.Id" aria-describedby="checkbox-1" type="checkbox"
+                                                class="w-4 h-4 border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300">
+                                            <label for="checkbox-@driver.Id" class="sr-only">checkbox</label>
+                                        </div>
+                                    </td>
+                                    <td class="flex items-center p-4 mr-12 space-x-6 whitespace-nowrap">
+                                        <img class="w-10 h-10 rounded-full" src="@(string.IsNullOrEmpty(driver.PhotoUrl) ? "/images/default-avatar.png" : driver.PhotoUrl)" alt="@driver.Name">
+                                        <div class="text-sm font-normal text-gray-500">
+                                            <div class="text-base font-semibold text-gray-900">@driver.Name</div>
+                                            <div class="text-sm font-normal text-gray-500">@driver.Email</div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 text-base font-medium text-gray-900 whitespace-nowrap">@driver.LicenseNumber</td>
+                                    <td class="p-4 text-base font-medium text-gray-900 whitespace-nowrap">@driver.VehicleType</td>
+                                    <td class="p-4 text-base font-medium text-gray-900 whitespace-nowrap">@driver.ContactNumber</td>
+                                    <td class="p-4 whitespace-nowrap">
+                                        <span class="@(driver.IsActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800") text-xs font-medium px-2 py-0.5 rounded">
+                                            @(driver.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td class="p-4 text-base font-medium text-gray-900 whitespace-nowrap current-assignment">
+                                        <div class="truncate" style="max-width: 200px;">
+                                            @if (!string.IsNullOrEmpty(driver.CurrentAssignment))
+                                            {
+                                                @driver.CurrentAssignment
+                                            }
+                                            else
+                                            {
+                                                <span class="text-gray-500">Not Assigned</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td class="p-4 space-x-2 whitespace-nowrap">
+                                        <button type="button" onclick="openEditDriverModal(@driver.Id)"
+                                            class="inline-flex border-2 items-center px-3 py-2 text-sm font-medium text-center text-black rounded-lg bg-white hover:bg-gray-50 focus:ring-4 focus:ring-gray-300">
+                                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"></path>
+                                                <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Edit
+                                        </button>
+                                        <button type="button" onclick="openAssignDriverModal(@driver.Id, '@driver.Name')"
+                                            class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white rounded-lg bg-black hover:bg-gray-800 focus:ring-4 focus:ring-indigo-300">
+                                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H9.834V9.071L11.4 10.64a.5.5 0 10.707-.707L9.854 7.677a.5.5 0 00-.707 0L6.893 9.93a.5.5 0 00.707.707L9.166 9.07V13H5.5z"></path>
+                                            </svg>
+                                            Assign
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="p-4 text-center text-gray-500">
+                                    No drivers found. Click "Add Driver" to create a new driver.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Driver Modal -->
+<div id="driverModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+        </div>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+            <div class="absolute right-0 top-0 pr-4 pt-4">
+                <button type="button" onclick="closeDriverModal()" class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                    <span class="sr-only">Close</span>
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="driverForm" method="post">
+                <div class="bg-white px-6 pt-6 pb-4 sm:p-8">
+                    <div class="mb-6 border-b pb-4">
+                        <h3 class="text-2xl font-semibold text-gray-900" id="modalTitle">Add New Driver</h3>
+                        <p class="mt-1 text-sm text-gray-500">Enter the driver's details below to create a new driver profile.</p>
+                    </div>
+                    <div class="space-y-6">
+                        <input type="hidden" id="driverId" name="Id" value="0" />
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="Name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input type="text" id="Name" name="Name" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                            </div>
+                            <div>
+                                <label for="Email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" id="Email" name="Email" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                            </div>
+                            <div>
+                                <label for="LicenseNumber" class="block text-sm font-medium text-gray-700 mb-1">License Number</label>
+                                <input type="text" id="LicenseNumber" name="LicenseNumber" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                            </div>
+                            <div>
+                                <label for="VehicleType" class="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
+                                <select id="VehicleType" name="VehicleType" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                                    <option value="">Select Vehicle Type</option>
+                                    <option value="Truck">Truck</option>
+                                    <option value="Van">Van</option>
+                                    <option value="Motorcycle">Motorcycle</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ContactNumber" class="block text-sm font-medium text-gray-700 mb-1">Contact Number</label>
+                                <input type="tel" id="ContactNumber" name="ContactNumber" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                            </div>
+                            <div>
+                                <label for="IsActive" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <select id="IsActive" name="IsActive" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-6 py-4 sm:px-8 flex justify-end">
+                    <button type="button" onclick="closeDriverModal()"
+                        class="mr-3 inline-flex justify-center px-4 py-2.5 bg-white text-black font-medium border border-gray-800 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="inline-flex justify-center px-6 py-2.5 bg-black text-white font-medium rounded-md shadow-sm hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        Save Driver
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Driver Modal -->
+<div id="assignModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+        </div>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+            <div class="absolute right-0 top-0 pr-4 pt-4">
+                <button type="button" onclick="closeAssignModal()" class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                    <span class="sr-only">Close</span>
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="assignForm">
+                <div class="bg-white px-6 pt-6 pb-4 sm:p-8">
+                    <div class="mb-6 border-b pb-4">
+                        <h3 class="text-2xl font-semibold text-gray-900" id="assignTitle">Assign Driver to Delivery</h3>
+                        <p class="mt-1 text-sm text-gray-500">Select a route and date to assign this driver for delivery.</p>
+                    </div>
+                    <div class="space-y-6">
+                        <input type="hidden" id="assignDriverId" name="driverId" />
+                        
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-blue-800">Assignment Information</h3>
+                                    <div class="mt-2 text-sm text-blue-700">
+                                        <p id="assignDriverInfo">Please select a route below to assign to this driver.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="routeId" class="block text-sm font-medium text-gray-700 mb-1">Select Route</label>
+                            <select id="routeId" name="routeId" required
+                                class="block w-full border border-gray-300 rounded-md shadow-sm py-3 px-4 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                                <option value="">Select a route</option>
+                            </select>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="assignmentDate" class="block text-sm font-medium text-gray-700 mb-1">Assignment Date</label>
+                                <input type="date" id="assignmentDate" name="assignmentDate" required
+                                    class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base">
+                            </div>
+                            
+                            <div id="routeDetailsContainer" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Route Details</label>
+                                <div id="routeDetails" class="bg-gray-50 p-3 rounded-md border border-gray-200 h-[120px] overflow-y-auto">
+                                    No route selected
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Assignment Notes</label>
+                            <textarea id="notes" name="notes" rows="3"
+                                class="block w-full border border-gray-300 rounded-md shadow-sm py-2.5 px-3 focus:outline-none focus:ring-primary-500 focus:border-primary-500 text-base"
+                                placeholder="Add any special instructions or notes for this assignment..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-6 py-4 sm:px-8 flex justify-end">
+                    <button type="button" onclick="closeAssignModal()"
+                        class="mr-3 inline-flex justify-center px-4 py-2.5 bg-white text-gray-700 font-medium border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center px-6 py-2.5 bg-indigo-600 text-white font-medium rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <svg class="w-5 h-5 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6z"></path>
+                        </svg>
+                        Assign Driver
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize date picker with today's date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('assignmentDate')) {
+                document.getElementById('assignmentDate').value = today;
+            }
+        });
+
+        function openAddDriverModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Driver';
+            document.getElementById('driverForm').reset();
+            document.getElementById('driverForm').action = '/Admin/AddDriver';
+            document.getElementById('driverForm').method = 'post';
+            document.getElementById('driverModal').classList.remove('hidden');
+        }
+
+        function openEditDriverModal(driverId) {
+            document.getElementById('modalTitle').textContent = 'Edit Driver';
+            document.getElementById('driverForm').reset();
+            document.getElementById('driverForm').action = `/Admin/EditDriver/${driverId}`;
+            document.getElementById('driverForm').method = 'post';
+            
+            // Fetch driver data and populate form
+            fetch(`/Admin/GetDriver/${driverId}`)
+                .then(response => response.json())
+                .then(driver => {
+                    document.getElementById('driverId').value = driver.id;
+                    document.getElementById('Name').value = driver.name;
+                    document.getElementById('Email').value = driver.email;
+                    document.getElementById('LicenseNumber').value = driver.licenseNumber;
+                    document.getElementById('VehicleType').value = driver.vehicleType;
+                    document.getElementById('ContactNumber').value = driver.contactNumber;
+                    document.getElementById('IsActive').value = driver.isActive.toString();
+                    document.getElementById('driverModal').classList.remove('hidden');
+                })
+                .catch(error => {
+                    alert('Error fetching driver details: ' + error.message);
+                });
+        }
+
+        function closeDriverModal() {
+            document.getElementById('driverModal').classList.add('hidden');
+        }
+
+        function openAssignDriverModal(driverId, driverName) {
+            document.getElementById('assignTitle').textContent = `Assign ${driverName} to Delivery`;
+            document.getElementById('assignDriverId').value = driverId;
+            document.getElementById('assignDriverInfo').textContent = `Assigning driver: ${driverName}. Please select a route below.`;
+            
+            // Reset the route details container
+            document.getElementById('routeDetailsContainer').classList.add('hidden');
+            document.getElementById('routeDetails').textContent = 'No route selected';
+            
+            // Fetch available routes
+            fetch('/Admin/GetAvailableRoutes')
+                .then(response => response.json())
+                .then(routes => {
+                    const select = document.getElementById('routeId');
+                    select.innerHTML = '<option value="">Select a route</option>';
+                    
+                    routes.forEach(route => {
+                        const option = document.createElement('option');
+                        option.value = route.id;
+                        option.textContent = `Route #${route.id} - ${route.totalStops} stops (${new Date(route.routeDate).toLocaleDateString()})`;
+                        option.setAttribute('data-starting-point', route.startingPoint);
+                        option.setAttribute('data-endpoint', route.endPoint);
+                        option.setAttribute('data-date', new Date(route.routeDate).toLocaleDateString());
+                        option.setAttribute('data-distance', route.distance || 'Unknown');
+                        option.setAttribute('data-duration', route.duration || 'Unknown');
+                        option.setAttribute('data-stops', JSON.stringify(route.stops));
+                        option.setAttribute('data-is-collection', route.isCollectionRoute);
+                        select.appendChild(option);
+                    });
+                    
+                    // Add change event listener to route select
+                    select.addEventListener('change', updateRouteDetails);
+                    
+                    document.getElementById('assignModal').classList.remove('hidden');
+                })
+                .catch(error => {
+                    showNotification('error', 'Error fetching available routes: ' + error.message);
+                });
+        }
+        
+        function updateRouteDetails() {
+            const routeSelect = document.getElementById('routeId');
+            const selectedOption = routeSelect.options[routeSelect.selectedIndex];
+            const routeDetailsContainer = document.getElementById('routeDetailsContainer');
+            const routeDetails = document.getElementById('routeDetails');
+            
+            if (routeSelect.value) {
+                // Show route details
+                const startingPoint = selectedOption.getAttribute('data-starting-point');
+                const endPoint = selectedOption.getAttribute('data-endpoint');
+                const routeDate = selectedOption.getAttribute('data-date');
+                const distance = selectedOption.getAttribute('data-distance');
+                const duration = selectedOption.getAttribute('data-duration');
+                const stops = JSON.parse(selectedOption.getAttribute('data-stops') || '[]');
+                const isCollectionRoute = selectedOption.getAttribute('data-is-collection') === 'true';
+                
+                let stopsHtml = '';
+                if (stops.length > 0) {
+                    stopsHtml = `
+                        <div class="mt-2 pt-2 border-t border-gray-200">
+                            <div class="font-medium">Stops:</div>
+                            <div class="mt-1 space-y-1">
+                                ${stops.map((stop, index) => {
+                                    const isCollection = stop.includes('Collect from:');
+                                    const icon = isCollection ? 
+                                        '<svg class="inline-block w-4 h-4 mr-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z"/></svg>' :
+                                        '<svg class="inline-block w-4 h-4 mr-1 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2V7a5 5 0 00-5-5zm0 8V7m0 5v-2"/></svg>';
+                                    return `
+                                        <div class="text-sm ${isCollection ? 'text-blue-600' : 'text-gray-600'} flex items-center">
+                                            ${icon}
+                                            <span class="flex-1">${index + 1}. ${stop}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                routeDetails.innerHTML = `
+                    <div class="overflow-y-auto max-h-[200px]">
+                        <div class="font-medium">Starting Point: ${startingPoint}</div>
+                        ${stopsHtml}
+                        <div class="mt-2 pt-2 border-t border-gray-200">
+                            <div class="text-sm text-gray-600">Date: ${routeDate}</div>
+                            <div class="text-sm text-gray-600">Distance: ${distance} km</div>
+                            <div class="text-sm text-gray-600">Duration: ${duration}</div>
+                            ${isCollectionRoute ? '<div class="text-sm font-medium text-blue-600 mt-1"><svg class="inline-block w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z"/></svg>Collection Route</div>' : ''}
+                        </div>
+                    </div>
+                `;
+                routeDetailsContainer.classList.remove('hidden');
+            } else {
+                // Hide route details if no route is selected
+                routeDetailsContainer.classList.add('hidden');
+            }
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assignModal').classList.add('hidden');
+        }
+
+        document.getElementById('assignForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('/Admin/AssignDriver', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(text);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Update the current assignment in the table
+                    const driverId = formData.get('driverId');
+                    const row = document.querySelector(`tr[data-driver-id="${driverId}"]`);
+                    if (row) {
+                        const assignmentCell = row.querySelector('.current-assignment');
+                        if (assignmentCell) {
+                            assignmentCell.innerHTML = `<div class="truncate" style="max-width: 200px;">${data.currentAssignment}</div>`;
+                        }
+                    }
+                    
+                    // Close the modal and show success message
+                    closeAssignModal();
+                    showNotification('success', data.message);
+                }
+            })
+            .catch(error => {
+                showNotification('error', error.message || 'Failed to assign driver');
+            });
+        });
+
+        function showNotification(type, message) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg ${
+                type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function deleteDriver(driverId) {
+            if (confirm('Are you sure you want to delete this driver?')) {
+                fetch(`/Admin/DeleteDriver/${driverId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        throw new Error('Failed to delete driver');
+                    }
+                })
+                .catch(error => {
+                    alert(error.message);
+                });
+            }
+        }
+
+        // Search functionality
+        document.getElementById('drivers-search').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        function handleCheckboxChange() {
+            const checkbox = this;
+            const row = checkbox.closest('tr');
+            const vehicleType = row.dataset.vehicle;
+
+            if (checkbox.checked) {
+                if (!selectedVehicleType) {
+                    selectedVehicleType = vehicleType;
+                } else if (vehicleType !== selectedVehicleType) {
+                    checkbox.checked = false;
+                    alert('Please select deliveries with the same vehicle type only.');
+                    return;
+                }
+
+                // Set the starting point to the delivery address of the first selected delivery
+                const deliveryAddress = row.dataset.address; // Assuming you have set this in the data attributes
+                document.getElementById('startingPoint').value = deliveryAddress;
+            } else if (!document.querySelector('.booking-checkbox:checked')) {
+                selectedVehicleType = '';
+                document.getElementById('startingPoint').value = ''; // Clear starting point if no deliveries are selected
+            }
+
+            updateSelectionSummary();
+            validateForm();
+        }
+    </script>
+}

@@ -1,0 +1,135 @@
+@model TransportHub.Models.Payment
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Payment Details";
+}
+
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Payments", "Admin")">Payments</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Payment Details</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Payment Details</h6>
+                    <div>
+                        @if (Model.PaymentStatus == "Pending")
+                        {
+                            <button type="button" class="btn btn-success btn-sm" onclick="updatePaymentStatus(@Model.Id, 'Completed')">
+                                <i class="fas fa-check mr-1"></i> Mark as Completed
+                            </button>
+                        }
+                        <a href="@Url.Action("Payments", "Admin")" class="btn btn-secondary btn-sm ml-2">
+                            <i class="fas fa-arrow-left mr-1"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-4">Payment Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th class="pl-0" style="width: 200px;">Transaction ID:</th>
+                                    <td>@Model.TransactionId</td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-0">Amount:</th>
+                                    <td>₱@Model.Amount.ToString("N2")</td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-0">Payment Method:</th>
+                                    <td>@Model.PaymentMethod</td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-0">Status:</th>
+                                    <td>
+                                        @if (Model.PaymentStatus == "Completed")
+                                        {
+                                            <span class="badge badge-success">Completed</span>
+                                        }
+                                        else if (Model.PaymentStatus == "Pending")
+                                        {
+                                            <span class="badge badge-warning">Pending</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger">@Model.PaymentStatus</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-0">Payment Date:</th>
+                                    <td>@Model.PaymentDate.ToString("MMMM dd, yyyy HH:mm")</td>
+                                </tr>
+                                @if (!string.IsNullOrEmpty(Model.Notes))
+                                {
+                                    <tr>
+                                        <th class="pl-0">Notes:</th>
+                                        <td>@Model.Notes</td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-4">Booking Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th class="pl-0" style="width: 200px;">Booking ID:</th>
+                                    <td>
+                                        <a href="@Url.Action("BookingDetails", "Admin", new { id = Model.BookingId })" class="text-primary">
+                                            #@Model.BookingId
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-0">Order Details:</th>
+                                    <td>@Model.Booking?.OrderDetails</td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-0">Created Date:</th>
+                                    <td>@Model.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updatePaymentStatus(id, status) {
+            if (!confirm('Are you sure you want to mark this payment as ' + status + '?')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("UpdatePaymentStatus", "Admin")',
+                type: 'POST',
+                data: { id: id, status: status },
+                success: function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to update payment status: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred while updating the payment status.');
+                }
+            });
+        }
+    </script>
+}

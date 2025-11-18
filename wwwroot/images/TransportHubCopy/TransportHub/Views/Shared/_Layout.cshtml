@@ -1,0 +1,136 @@
+﻿    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>@ViewData["Title"] - TransportHub</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/TransportHub.styles.css" asp-append-version="true" />
+    </head>
+    <body class="bg-gray-100 text-gray-900">
+
+        <!-- Navbar -->
+    <header class="fixed inset-x-0 top-0 z-30 mx-auto w-full max-w-6xl bg-white/80 py-4 shadow backdrop-blur-lg md:top-4 md:rounded-3xl lg:top-6">
+            <div class="px-4 lg:px-6">
+                <div class="flex items-center justify-between">
+                    <!-- Logo -->
+                    <div class="flex shrink-0">
+                        <a aria-current="page" class="flex items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                            <img class="h-9 w-auto" src="~/images/logo.png" alt="TransportHub">
+                            <span class="ml-2 text-lg font-semibold text-gray-900">TransportHub</span>
+                        </a>
+                    </div>
+
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:flex md:items-center md:justify-center md:gap-2">
+                        <a asp-controller="Home" asp-action="Index" 
+                           class="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-900 transition-all duration-200 hover:bg-gray-100 hover:text-gray-900">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12 8-8 8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"/>
+                            </svg>
+                            Home
+                        </a>
+                        <a href="#services" 
+                           class="inline-flex items-center rounded-lg px-2 py-1.5 text-sm font-medium text-gray-900 transition-all duration-200 hover:bg-gray-100 hover:text-gray-900">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V15M8 9h3m-3 4h2m8-4h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/>
+                            </svg>
+                            Our Services
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="inline-flex items-center rounded-lg px-2 py-1.5 text-sm font-medium text-gray-900 transition-all duration-200 hover:bg-gray-100 hover:text-gray-900">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm7.5 7.5L16 21"/>
+                            </svg>
+                            About Us
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="inline-flex items-center rounded-lg px-2 py-1.5 text-sm font-medium text-gray-900 transition-all duration-200 hover:bg-gray-100 hover:text-gray-900">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m-3-6h.01M12 12h.01M15 12h.01M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z"/>
+                            </svg>
+                            Why Us
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="inline-flex items-center rounded-lg px-2 py-1.5 text-sm font-medium text-gray-900 transition-all duration-200 hover:bg-gray-100 hover:text-gray-900">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
+                            </svg>
+                            Contact
+                        </a>
+                    </div>
+
+                    <!-- Login/Register Section -->
+                    <div class="flex items-center justify-end gap-3">
+                        <partial name="_LoginPartial" />
+                        
+                        <!-- Mobile Menu Button -->
+                        <button id="nav-toggle" class="md:hidden rounded-lg p-2 hover:bg-gray-100">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Navigation Menu -->
+                <div id="nav-menu" class="hidden md:hidden mt-4 pb-4">
+                    <nav class="flex flex-col space-y-2">
+                        <a asp-controller="Home" asp-action="Index" 
+                           class="flex items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12 8-8 8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"/>
+                            </svg>
+                            Home
+                        </a>
+                        <a href="#services" class="flex items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V15M8 9h3m-3 4h2m8-4h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/>
+                            </svg>
+                            Our Services
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="flex items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm7.5 7.5L16 21"/>
+                            </svg>
+                            About Us
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="flex items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m-3-6h.01M12 12h.01M15 12h.01M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z"/>
+                            </svg>
+                            Why Us
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="flex items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
+                            </svg>
+                            Contact
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="container mx-auto">
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+
+        <script>
+            // Mobile menu toggle
+            document.getElementById('nav-toggle').addEventListener('click', function () {
+                document.getElementById('nav-menu').classList.toggle('hidden');
+            });
+        </script>
+
+        @await RenderSectionAsync("Scripts", required: false)
+
+    </body>
+    </html>

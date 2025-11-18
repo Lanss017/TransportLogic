@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Create Shipment";
+}
+
+<h2>Create Shipment</h2>
+
+<p>Your shipment has been created successfully!</p>
+<p>Booking ID: @TempData["BookingId"]</p>
+<p>Tracking Number: @TempData["TrackingNumber"]</p>
+
+<a href="@Url.Action("MyBookings", "Home")">View My Bookings</a> 

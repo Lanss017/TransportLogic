@@ -1,0 +1,443 @@
+@model TransportHub.Controllers.DeliveryDetailsViewModel
+@{
+    ViewData["Title"] = "Delivery Details";
+    Layout = "~/Views/Shared/_DriverLayout.cshtml";
+}
+
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header Section with Gradient -->
+        <div class="mb-8 bg-white rounded-2xl shadow-xl p-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">Delivery Details</h1>
+                    <p class="mt-2 text-gray-700">Manage and track delivery information</p>
+                </div>
+                <a href="@Url.Action("Deliveries", "Driver")" 
+                   class="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-all duration-200 flex items-center space-x-2 backdrop-blur-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    <span>Back to Deliveries</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Route Information Card -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-300">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                        </svg>
+                        <span>Route Information</span>
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Route ID</p>
+                            <p class="mt-1 text-lg font-semibold text-gray-800">#@Model.RouteId</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Route Date</p>
+                            <p class="mt-1 text-lg text-gray-800">@Model.RouteDate.ToString("MMM dd, yyyy")</p>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100">
+                        <p class="text-sm font-medium text-gray-500">Route Status</p>
+                        <span class="mt-2 inline-flex px-3 py-1 text-sm rounded-full font-medium
+                            @(Model.RouteStatus == "Completed" ? "bg-green-100 text-green-800" :
+                              Model.RouteStatus == "Active" ? "bg-blue-100 text-blue-800" :
+                              "bg-yellow-100 text-yellow-800")">
+                            @Model.RouteStatus
+                        </span>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Stop Sequence</p>
+                                <p class="mt-1 text-lg font-semibold text-gray-800">#@Model.StopSequence</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Estimated Arrival</p>
+                                <p class="mt-1 text-lg text-gray-800">@Model.EstimatedArrivalTime.ToString("hh:mm tt")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Information Card -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-300">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                        </svg>
+                        <span>Delivery Information</span>
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Receiver</p>
+                        <p class="mt-1 text-lg font-semibold text-gray-800">@Model.ReceiverName</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100">
+                        <p class="text-sm font-medium text-gray-500">Address</p>
+                        <p class="mt-1 text-base text-gray-800">@Model.Address</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Booking ID</p>
+                                <p class="mt-1 text-lg font-semibold text-gray-800">@(Model.BookingId.HasValue ? $"#{Model.BookingId.Value}" : "N/A")</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Delivery Status</p>
+                                <span class="mt-2 inline-flex px-3 py-1 text-sm rounded-full font-medium
+                                    @(Model.DeliveryStatus == "Delivered" ? "bg-green-100 text-green-800" :
+                                      Model.DeliveryStatus == "In Progress" ? "bg-blue-100 text-blue-800" :
+                                      Model.DeliveryStatus == "Failed" ? "bg-red-100 text-red-800" :
+                                      "bg-yellow-100 text-yellow-800")">
+                                    @Model.DeliveryStatus
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="pt-4 border-t border-gray-100">
+                            <p class="text-sm font-medium text-gray-500">Notes</p>
+                            <p class="mt-1 text-base text-gray-800 bg-gray-50 p-3 rounded-lg">@Model.Notes</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Payment Information Card -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-300">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span>Payment Information</span>
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="bg-gradient-to-br from-gray-100 to-gray-50 p-6 rounded-xl text-gray-800">
+                        <p class="text-sm font-medium text-gray-600">Amount</p>
+                        @{
+                            var displayAmount = Model.PaymentAmount > 0 ? Model.PaymentAmount : 130.00m;
+                        }
+                        <p class="text-3xl font-bold mt-1">₱@displayAmount.ToString("N2")</p>
+                        <p class="text-xs text-gray-500 mt-1">@(Model.IsCollectionStop ? "Collection fee" : "Shipping fee based on distance")</p>
+                    </div>
+                    <div class="pt-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Payment Status</p>
+                                <span class="mt-2 inline-flex px-3 py-1 text-sm rounded-full font-medium
+                                    @(Model.PaymentStatus == "Paid" 
+                                        ? "bg-green-100 text-green-800" 
+                                        : "bg-yellow-100 text-yellow-800")">
+                                    @Model.PaymentStatus
+                                </span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Payment Method</p>
+                                <p class="mt-1 text-base text-gray-800">@(string.IsNullOrEmpty(Model.PaymentMethod) ? "Cash" : Model.PaymentMethod)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100">
+                        <p class="text-sm font-medium text-gray-500">Distance</p>
+                        <div class="mt-2 flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                            <span class="text-lg font-semibold text-gray-800">@(Model.TotalDistance > 0 ? Model.TotalDistance.ToString("F2") : "0.00") km</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Update Form -->
+        <div class="mt-8 space-y-8">
+            <!-- Stop #1 Collection Status -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-300">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Collection Status (Stop #1)</span>
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <form action="/Driver/UpdateDeliveryStatus" method="post" id="updateStatusForm1" class="space-y-6">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="RouteId" value="@Model.RouteId" />
+                        <input type="hidden" name="StopSequence" value="1" />
+                        <input type="hidden" name="CashCollected" value="false" id="CashCollected1" />
+                        <input type="hidden" name="AmountCollected" value="@(Model.PaymentAmount > 0 ? Model.PaymentAmount : 130.00m)" />
+                        <input type="hidden" name="PaymentStatus" value="@(Model.PaymentStatus == "Paid" ? "Paid" : "Not Paid")" id="PaymentStatusField1" />
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="Status1" class="block text-sm font-medium text-gray-700">
+                                    Collection Status
+                                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        Stop #1
+                                    </span>
+                                </label>
+                                <select id="Status1" name="Status" 
+                                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-100 focus:ring-gray-100">
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Delivered">Collected</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">Payment Collected?</label>
+                                <div class="mt-2 space-y-2">
+                                    <div class="flex items-center">
+                                        <input id="paymentYes1" name="paymentOption1" type="radio" 
+                                               class="h-4 w-4 text-gray-100 border-gray-300 focus:ring-gray-100"
+                                               value="yes" onchange="updatePaymentStatus(this, 1)">
+                                        <label for="paymentYes1" class="ml-3 text-sm text-gray-700">Yes, payment collected</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input id="paymentNo1" name="paymentOption1" type="radio"
+                                               class="h-4 w-4 text-gray-100 border-gray-300 focus:ring-gray-100"
+                                               value="no" checked onchange="updatePaymentStatus(this, 1)">
+                                        <label for="paymentNo1" class="ml-3 text-sm text-gray-700">No, payment not collected</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label for="Notes1" class="block text-sm font-medium text-gray-700">Notes</label>
+                                <div class="mt-1 text-sm text-gray-500 mb-2">
+                                    Add any notes about the collection (e.g., 'Successfully collected package from sender')
+                                </div>
+                                <textarea name="Notes" id="Notes1" rows="3"
+                                          class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-100 focus:ring-gray-100"
+                                          placeholder="Add notes about collection..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" id="updateCollectionBtn"
+                                    class="px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition-all duration-200 flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Update Collection Status</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Stop #2 Delivery Status -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-300">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Delivery Status (Stop #2)</span>
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <!-- Error message for Stop #1 not completed -->
+                    <div id="stop1Error" class="hidden mb-4 bg-red-50 border-l-4 border-red-400 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                            </svg>
+                            <p class="ml-3 text-sm text-red-700">Please complete Stop #1 (Collection) before updating Stop #2 (Delivery)</p>
+                        </div>
+                    </div>
+
+                    <form action="/Driver/UpdateDeliveryStatus" method="post" id="updateStatusForm2" class="space-y-6">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="RouteId" value="@Model.RouteId" />
+                        <input type="hidden" name="StopSequence" value="2" />
+                        <input type="hidden" name="CashCollected" value="false" id="CashCollected2" />
+                        <input type="hidden" name="AmountCollected" value="@(Model.PaymentAmount > 0 ? Model.PaymentAmount : 130.00m)" />
+                        <input type="hidden" name="PaymentStatus" value="@(Model.PaymentStatus == "Paid" ? "Paid" : "Not Paid")" id="PaymentStatusField2" />
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="Status2" class="block text-sm font-medium text-gray-700">
+                                    Delivery Status
+                                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        Stop #2
+                                    </span>
+                                </label>
+                                <select id="Status2" name="Status" 
+                                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-100 focus:ring-gray-100">
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Delivered">Delivered</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">Payment Collected?</label>
+                                <div class="mt-2 space-y-2">
+                                    <div class="flex items-center">
+                                        <input id="paymentYes2" name="paymentOption2" type="radio" 
+                                               class="h-4 w-4 text-gray-100 border-gray-300 focus:ring-gray-100"
+                                               value="yes" onchange="updatePaymentStatus(this, 2)">
+                                        <label for="paymentYes2" class="ml-3 text-sm text-gray-700">Yes, payment collected</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input id="paymentNo2" name="paymentOption2" type="radio"
+                                               class="h-4 w-4 text-gray-100 border-gray-300 focus:ring-gray-100"
+                                               value="no" checked onchange="updatePaymentStatus(this, 2)">
+                                        <label for="paymentNo2" class="ml-3 text-sm text-gray-700">No, payment not collected</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label for="Notes2" class="block text-sm font-medium text-gray-700">Notes</label>
+                                <div class="mt-1 text-sm text-gray-500 mb-2">
+                                    Add any notes about the delivery (e.g., 'Delivered to recipient at front desk')
+                                </div>
+                                <textarea name="Notes" id="Notes2" rows="3"
+                                          class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-gray-100 focus:ring-gray-100"
+                                          placeholder="Add notes about delivery..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                    class="px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition-all duration-200 flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Update Delivery Status</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let stop1Updated = false;
+
+        function makeStop1ReadOnly() {
+            // Make Stop #1 fields read-only
+            document.getElementById('Status1').disabled = true;
+            document.getElementById('paymentYes1').disabled = true;
+            document.getElementById('paymentNo1').disabled = true;
+            document.getElementById('Notes1').readOnly = true;
+            
+            // Hide Update Collection Status button
+            document.getElementById('updateCollectionBtn').style.display = 'none';
+            
+            // Add visual indication that form is completed
+            document.getElementById('updateStatusForm1').classList.add('opacity-75');
+        }
+
+        function validateStop2Update() {
+            if (!stop1Updated) {
+                document.getElementById('stop1Error').classList.remove('hidden');
+                return false;
+            }
+            return true;
+        }
+
+        // Initialize both forms
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if Stop #1 is already completed from the server
+            const stop1Status = document.getElementById('Status1').value;
+            if (stop1Status === 'Delivered' || stop1Status === 'Failed') {
+                stop1Updated = true;
+                makeStop1ReadOnly();
+            }
+
+            // Stop #1 form submission
+            document.getElementById('updateStatusForm1').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                var paymentYes = document.getElementById('paymentYes1');
+                var paymentStatus = paymentYes.checked ? 'Paid' : 'Not Paid';
+                document.getElementById('PaymentStatusField1').value = paymentStatus;
+                
+                var submitButton = this.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                submitButton.textContent = 'Updating...';
+                
+                // Submit form and handle response
+                fetch(this.action, {
+                    method: 'POST',
+                    body: new FormData(this)
+                }).then(response => {
+                    if (response.ok) {
+                        stop1Updated = true;
+                        makeStop1ReadOnly();
+                    }
+                    return response.json();
+                }).catch(error => {
+                    console.error('Error:', error);
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Update Collection Status';
+                });
+            });
+
+            // Stop #2 form submission
+            document.getElementById('updateStatusForm2').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!validateStop2Update()) {
+                    return;
+                }
+                
+                var paymentYes = document.getElementById('paymentYes2');
+                var paymentStatus = paymentYes.checked ? 'Paid' : 'Not Paid';
+                document.getElementById('PaymentStatusField2').value = paymentStatus;
+                
+                var submitButton = this.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                submitButton.textContent = 'Updating...';
+                
+                this.submit();
+            });
+
+            // Hide error message when Stop #1 status changes
+            document.getElementById('Status1').addEventListener('change', function() {
+                document.getElementById('stop1Error').classList.add('hidden');
+            });
+        });
+
+        function updateCashCollected(status, formNumber) {
+            var cashCollectedField = document.getElementById('CashCollected' + formNumber);
+            if (status === 'Delivered') {
+                cashCollectedField.value = 'true';
+            } else {
+                cashCollectedField.value = 'false';
+            }
+        }
+
+        function updatePaymentStatus(radio, formNumber) {
+            var paymentStatus = radio.value === 'yes' ? 'Paid' : 'Not Paid';
+            document.getElementById('PaymentStatusField' + formNumber).value = paymentStatus;
+            console.log('Payment status updated to: ' + paymentStatus + ' for form ' + formNumber);
+        }
+    </script>
+} 

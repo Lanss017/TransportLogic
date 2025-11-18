@@ -1,0 +1,309 @@
+@model List<TransportHub.Models.ViewModels.BookingDetailsViewModel>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Manage Bookings";
+    
+    // Pagination variables
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalBookings = ViewBag.TotalBookings ?? 0;
+}
+
+<section class="bg-gray-50 dark:bg-gray-900 antialiased">
+    <div class="rounded-2xl mx-auto max-w-screen-2xl">
+        <!-- Header Section -->
+        <div class="bg-white dark:bg-gray-800 relative shadow-md sm:rounded-lg overflow-hidden">
+            <div class="flex flex-col md:flex-row items-stretch md:items-center md:space-x-3 space-y-3 md:space-y-0 justify-between mx-4 py-4">
+                <div class="w-full md:w-1/2">
+                    <h2 class="text-2xl font-semibold">Bookings Management</h2>
+                    <p class="text-gray-500">Manage all transportation bookings</p>
+                </div>
+                <div class="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-4">
+                    <form method="get" action="@Url.Action("Bookings")" class="flex items-center">
+                        <div class="relative" style="width: 320px;">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <input type="text" name="searchString" id="searchInput" 
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 block w-full pl-10 pr-4 py-2.5" 
+                                   placeholder="Search bookings..."
+                                   value="@Context.Request.Query["searchString"]">
+                            <input type="hidden" name="page" value="1">
+                            <button type="submit" class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                <span class="px-3 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors duration-200">
+                                    Search
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                    <button id="filterButton" type="button" class="flex items-center justify-center text-white bg-black border border-gray-300 hover:bg-gray-800 font-medium rounded-lg text-sm px-5 py-2.5">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/>
+                        </svg>
+                        Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Modal -->
+            <div id="filterModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+                <div class="relative top-20 mx-auto p-8 border w-[600px] shadow-2xl rounded-xl bg-white">
+                    <div class="absolute top-4 right-4">
+                        <button id="closeFilter" class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex items-center mb-6">
+                            <svg class="w-6 h-6 mr-3 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                            <h3 class="text-xl font-semibold text-gray-900">Filter Bookings</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                                <div class="relative">
+                                    <select id="statusFilter" class="appearance-none block w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="">All Statuses</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Assigned to Route">Assigned to Route</option>
+                                        <option value="In Transit">In Transit</option>
+                                        <option value="Delivered">Delivered</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">Start Date</label>
+                                <div class="relative">
+                                    <input type="date" id="startDate" class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">End Date</label>
+                                <div class="relative">
+                                    <input type="date" id="endDate" class="block w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <svg class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <input type="text" id="cityFilter" class="block w-full pl-10 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter city name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end items-center space-x-3 mt-8 pt-6 border-t border-gray-200">
+                            <button id="clearFilters" class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                                Clear All
+                            </button>
+                            <button id="applyFilters" class="px-6 py-2.5 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                                Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="mt-4">
+                <div class="relative overflow-hidden bg-white shadow-md sm:rounded-lg">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Tracking No.</th>
+                                    <th scope="col" class="px-6 py-3">Sender</th>
+                                    <th scope="col" class="px-6 py-3">Receiver</th>
+                                    <th scope="col" class="px-6 py-3">Status</th>
+                                    <th scope="col" class="px-6 py-3">Delivery Date</th>
+                                    <th scope="col" class="px-6 py-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="border-b hover:bg-gray-50">
+                                        <td class="px-6 py-4 font-medium">
+                                            @item.Booking.ShipmentTrackingNumber
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="font-medium">@(item.ShipmentRecord?.SenderName ?? "N/A")</div>
+                                            <div class="text-xs text-gray-500">@(item.ShipmentRecord?.SenderCity ?? "N/A")</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="font-medium">@(item.ShipmentRecord?.ReceiverName ?? "N/A")</div>
+                                            <div class="text-xs text-gray-500">@(item.ShipmentRecord?.ReceiverCity ?? "N/A")</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                                @(item.Booking.ShipmentStatus == "Delivered" ? "bg-green-100 text-green-800" :
+                                                item.Booking.ShipmentStatus == "In Transit" ? "bg-blue-100 text-blue-800" :
+                                                "bg-yellow-100 text-yellow-800")">
+                                                @item.Booking.ShipmentStatus
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            @item.ShipmentRecord?.DeliveryEndDate.ToString("MMM dd, yyyy")
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <a href="@Url.Action("BookingDetails", new { id = item.Booking.Id })" 
+                                                   class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                                                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                    </svg>
+                                                    Details
+                                                </a>
+            
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pagination Section -->
+            @if (totalPages > 1)
+            {
+                <div class="flex items-center justify-between mt-6 border-t border-gray-200 pt-4 px-6 pb-4">
+                    <div class="text-sm text-gray-500">
+                        Showing <span class="font-medium">@(((currentPage - 1) * 9) + 1)</span> to <span class="font-medium">@Math.Min(currentPage * 9, totalBookings)</span> of <span class="font-medium">@totalBookings</span> bookings
+                    </div>
+                    <div class="flex space-x-2">
+                        @if (currentPage > 1)
+                        {
+                            <a href="@Url.Action("Bookings", new { page = currentPage - 1, searchString = Context.Request.Query["searchString"] })" 
+                               class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-black hover:text-white hover:border-black transition-colors duration-200">
+                                Previous
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="px-3 py-1 border border-gray-200 rounded-md text-sm font-medium text-gray-400 bg-gray-50 cursor-not-allowed">
+                                Previous
+                            </span>
+                        }
+                        
+                        <div class="flex space-x-1">
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                if (i == currentPage)
+                                {
+                                    <span class="px-3 py-1 border border-black rounded-md text-sm font-medium text-white bg-black">
+                                        @i
+                                    </span>
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("Bookings", new { page = i, searchString = Context.Request.Query["searchString"] })" 
+                                       class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-black hover:text-white hover:border-black transition-colors duration-200">
+                                        @i
+                                    </a>
+                                }
+                            }
+                        </div>
+                        
+                        @if (currentPage < totalPages)
+                        {
+                            <a href="@Url.Action("Bookings", new { page = currentPage + 1, searchString = Context.Request.Query["searchString"] })" 
+                               class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-black hover:text-white hover:border-black transition-colors duration-200">
+                                Next
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="px-3 py-1 border border-gray-200 rounded-md text-sm font-medium text-gray-400 bg-gray-50 cursor-not-allowed">
+                                Next
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Filter modal functionality
+        const filterModal = document.getElementById('filterModal');
+        
+        document.getElementById('filterButton').addEventListener('click', function() {
+            filterModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closeFilter').addEventListener('click', function() {
+            filterModal.classList.add('hidden');
+        });
+
+        document.getElementById('clearFilters').addEventListener('click', function() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('cityFilter').value = '';
+            
+            // Show all rows when filters are cleared
+            document.querySelectorAll('tbody tr').forEach(row => {
+                row.style.display = '';
+            });
+            
+            filterModal.classList.add('hidden');
+        });
+
+        document.getElementById('applyFilters').addEventListener('click', function() {
+            const status = document.getElementById('statusFilter').value.toLowerCase();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const city = document.getElementById('cityFilter').value.toLowerCase();
+
+            const tableRows = document.querySelectorAll('tbody tr');
+
+            tableRows.forEach(row => {
+                const rowStatus = row.querySelector('td:nth-child(4) span').textContent.toLowerCase().trim();
+                const rowDate = row.querySelector('td:nth-child(5)').textContent.trim();
+                const senderCity = row.querySelector('td:nth-child(2) .text-xs').textContent.toLowerCase().trim();
+                const receiverCity = row.querySelector('td:nth-child(3) .text-xs').textContent.toLowerCase().trim();
+
+                const statusMatch = !status || rowStatus === status;
+                const dateMatch = (!startDate && !endDate) || 
+                                ((!startDate || rowDate >= startDate) && 
+                                 (!endDate || rowDate <= endDate));
+                const cityMatch = !city || 
+                                senderCity.includes(city) || 
+                                receiverCity.includes(city);
+
+                row.style.display = statusMatch && dateMatch && cityMatch ? '' : 'none';
+            });
+
+            filterModal.classList.add('hidden');
+        });
+
+        // Close modal when clicking outside
+        filterModal.addEventListener('click', function(e) {
+            if (e.target === filterModal) {
+                filterModal.classList.add('hidden');
+            }
+        });
+    </script>
+
+    <!-- Include SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+}

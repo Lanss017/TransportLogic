@@ -1,0 +1,379 @@
+@model IEnumerable<TransportHub.Models.RouteOptimization>
+@inject TransportHub.Data.ApplicationDbContext Context
+@inject ILogger<TransportHub.Controllers.DriverController> Logger
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.Extensions.Logging
+@{
+    ViewData["Title"] = "Deliveries Management";
+    Layout = "~/Views/Shared/_DriverLayout.cshtml";
+}
+
+<div class="p-6 bg-gray-50 min-h-screen">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Deliveries Management</h1>
+        <p class="mt-2 text-gray-600">Manage your deliveries and track payments efficiently</p>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 p-8 text-center">
+            <div class="mx-auto h-20 w-20 text-gray-400 bg-gray-100 rounded-full flex items-center justify-center">
+                <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">No deliveries found</h3>
+            <p class="mt-2 text-gray-600">You don't have any assigned deliveries at the moment.</p>
+            <a href="@Url.Action("Dashboard", "Driver")" class="mt-4 inline-block px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition-colors">
+                Return to Dashboard
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Active Deliveries -->
+        <div class="mb-8 bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+            <div class="border-b border-gray-100">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-xl font-semibold text-gray-900">Active Deliveries</h2>
+                    <span class="px-3 py-1 text-xs rounded-full bg-green-100 text-green-800 font-medium">Today's Schedule</span>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                @{
+                    // Get active routes for the current driver
+                    var activeRoutes = Model.Where(r => 
+                        (r.RouteStatus == "Active" || r.RouteStatus == "In Progress" || r.RouteStatus == "Assigned") && 
+                        r.RouteDate.Date >= DateTime.Today &&
+                        r.OptimizedStops != null && r.OptimizedStops.Any()).ToList();
+
+                    Logger.LogInformation($"Found {activeRoutes.Count} active routes");
+                }
+                
+                @if (activeRoutes.Any())
+                {
+                    <div class="grid grid-cols-1 gap-6">
+                        @foreach (var route in activeRoutes)
+                        {
+                            <div class="border border-gray-200 rounded-lg overflow-hidden">
+                                <div class="bg-gray-50 px-4 py-3 flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-sm font-medium text-gray-900">Route #@route.Id</h3>
+                                            <p class="text-xs text-gray-500">@route.OptimizedStops.Count stops • @route.TotalDistance.ToString("F1") km</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-3 py-1 text-xs rounded-full @(route.RouteStatus == "Active" ? "bg-green-100 text-green-800" : "bg-blue-100 text-blue-800")">
+                                        @route.RouteStatus
+                                    </span>
+                                </div>
+
+                                <!-- Stops List -->
+                                <div class="divide-y divide-gray-100">
+                                    @foreach (var stop in route.OptimizedStops)
+                                    {
+                                        <div class="px-4 py-3 hover:bg-gray-50 transition-colors">
+                                            <div class="flex items-start">
+                                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-medium text-gray-700 mr-3">
+                                                    @stop.SequenceNumber
+                                                </div>
+                                                <div class="flex-grow">
+                                                    <div class="sm:flex sm:justify-between sm:items-start">
+                                                        <div>
+                                                            <h4 class="text-sm font-medium text-gray-900">@stop.ReceiverName</h4>
+                                                            <p class="text-xs text-gray-600 mt-1 truncate max-w-[200px]">@stop.Address</p>
+                                                            <div class="flex items-center mt-1 text-xs text-gray-500">
+                                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                </svg>
+                                                                Expected: @stop.EstimatedArrivalTime.ToString("HH:mm")
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-2 sm:mt-0 flex flex-col sm:items-end">
+                                                            @{
+                                                                var booking = stop.BookingId.HasValue ? 
+                                                                    await Context.Bookings.Include(b => b.ShipmentRecord)
+                                                                        .FirstOrDefaultAsync(b => b.Id == stop.BookingId) : null;
+                                                                
+                                                                decimal paymentAmount;
+                                                                if (stop.SequenceNumber == 1)
+                                                                {
+                                                                    paymentAmount = 130m; // Fixed collection fee
+                                                                }
+                                                                else 
+                                                                {
+                                                                    paymentAmount = stop.CalculatedPayment ?? 
+                                                                        (booking?.ShipmentRecord?.CalculatedPayment ?? 0);
+                                                                }
+                                                            }
+                                                            <div class="text-xs font-medium text-green-600 mb-2">
+                                                                Payment: ₱@paymentAmount.ToString("N2")
+                                                            </div>
+                                                            @if (stop.SequenceNumber > 1) // Only show View Details button for delivery stops
+                                                            {
+                                                                <a asp-controller="Driver" asp-action="DeliveryDetails" asp-route-id="@route.Id" asp-route-stopSequence="@stop.SequenceNumber" 
+                                                                   class="px-3 py-1.5 bg-black text-white text-xs rounded-lg hover:bg-gray-800 transition-all duration-200 transform hover:scale-105 inline-flex items-center space-x-1 shadow-sm">
+                                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                                    </svg>
+                                                                    <span>View Details</span>
+                                                                </a>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-8">
+                        <div class="mx-auto h-16 w-16 text-gray-400 bg-gray-100 rounded-full flex items-center justify-center">
+                            <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <h3 class="mt-3 text-sm font-medium text-gray-900">No active deliveries</h3>
+                        <p class="mt-1 text-sm text-gray-500">Check back later for upcoming assignments.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Delivery History -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+            <div class="border-b border-gray-100">
+                <div class="px-6 py-4">
+                    <h2 class="text-xl font-semibold text-gray-900">Delivery History</h2>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th scope="col" class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking</th>
+                            <th scope="col" class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                            <th scope="col" class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th scope="col" class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
+                            <th scope="col" class="px-6 py-3 bg-gray-50"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @{
+                            var completedBookings = new List<(RouteOptimization Route, RouteStop Stop, BookingInfo Booking, ShipmentRecord ShipmentRecord)>();
+                            var processedBookingIds = new HashSet<int>(); // Track processed bookings
+                            
+                            foreach (var route in Model.Where(r => r.RouteStatus == "Completed" || r.RouteDate.Date < DateTime.Today))
+                            {
+                                if (route.OptimizedStops != null)
+                                {
+                                    foreach (var stop in route.OptimizedStops)
+                                    {
+                                        if (stop.BookingId.HasValue && !processedBookingIds.Contains(stop.BookingId.Value))
+                                        {
+                                            var booking = await Context.Bookings
+                                                .FirstOrDefaultAsync(b => b.Id == stop.BookingId);
+                                            
+                                            if (booking != null)
+                                            {
+                                                var shipmentRecord = await Context.ShipmentRecords
+                                                    .FirstOrDefaultAsync(sr => sr.BookingId == booking.Id);
+                                                
+                                                if (shipmentRecord != null)
+                                                {
+                                                    completedBookings.Add((route, stop, booking, shipmentRecord));
+                                                    processedBookingIds.Add(stop.BookingId.Value); // Mark this booking as processed
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            // Order by date descending
+                            completedBookings = completedBookings.OrderByDescending(x => x.Route.RouteDate).ToList();
+                        }
+                        
+                        @foreach (var delivery in completedBookings)
+                        {
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">@delivery.Route.RouteDate.ToString("MMM d, yyyy")</div>
+                                    <div class="text-xs text-gray-500">@delivery.Stop.EstimatedArrivalTime.ToString("HH:mm")</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">Booking #@delivery.Booking.Id</div>
+                                    <div class="text-xs text-gray-500">
+                                        @{
+                                            var shipmentType = delivery.ShipmentRecord.PickupOption == "Collection" ? "Collection & Delivery" : "Delivery";
+                                        }
+                                        @shipmentType from @delivery.ShipmentRecord.SenderName to @delivery.ShipmentRecord.ReceiverName
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">@delivery.ShipmentRecord.ReceiverName</div>
+                                    <div class="text-xs text-gray-500 truncate max-w-[200px]">@delivery.ShipmentRecord.ReceiverAddress</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        @(delivery.Stop.DeliveryStatus == "Delivered" ? "bg-green-100 text-green-800" :
+                                          delivery.Stop.DeliveryStatus == "Failed" ? "bg-red-100 text-red-800" :
+                                          "bg-yellow-100 text-yellow-800")">
+                                        @delivery.Stop.DeliveryStatus
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    @{
+                                        var payment = await Context.Payments
+                                            .AsNoTracking()
+                                            .OrderByDescending(p => p.PaymentDate)
+                                            .FirstOrDefaultAsync(p => p.BookingId == delivery.Booking.Id);
+                                        
+                                        // Map database payment status to UI payment status
+                                        var dbPaymentStatus = payment?.PaymentStatus ?? "Pending";
+                                        var paymentStatus = dbPaymentStatus == "Completed" ? "Paid" : "Not Paid";
+                                        
+                                        var paymentAmount = delivery.Stop.CalculatedPayment ?? 
+                                            delivery.ShipmentRecord.CalculatedPayment;
+                                    }
+                                    <div class="flex flex-col">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full mb-1
+                                            @(paymentStatus == "Paid" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800")">
+                                            @paymentStatus
+                                        </span>
+                                        <span class="text-xs text-gray-500">₱@paymentAmount.ToString("N2")</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <a asp-controller="Driver" asp-action="DeliveryDetails" asp-route-id="@delivery.Route.Id" asp-route-stopSequence="@delivery.Stop.SequenceNumber"
+                                            class="inline-flex items-center space-x-1 text-gray-900 hover:text-gray-800 font-medium transition-colors">
+                                        <span>View Details</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Status Update Modal -->
+<div id="updateStatusModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+        <form id="statusUpdateForm" onsubmit="submitStatusUpdate(event)">
+            <div class="border-b px-4 py-3 flex justify-between items-center">
+                <h3 class="text-lg font-medium text-gray-900">Update Delivery Status</h3>
+                <button type="button" onclick="closeUpdateModal()" class="text-gray-400 hover:text-gray-500">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="p-4">
+                <!-- Hidden fields for route and stop -->
+                <input type="hidden" id="routeIdField" name="routeId" />
+                <input type="hidden" id="stopSequenceField" name="stopSequence" />
+                <input type="hidden" id="isCollectionStopField" name="isCollectionStop" value="false" />
+                
+                <!-- Success message -->
+                <div id="successMessage" class="mb-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 hidden" role="alert">
+                    Update successful!
+                </div>
+                
+                <!-- Error message -->
+                <div id="updateErrorMessage" class="mb-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 hidden" role="alert">
+                    An error occurred.
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Status Selection -->
+                    <div>
+                        <label for="statusSelect" class="block text-sm font-medium text-gray-700 mb-1">Delivery Status</label>
+                        <select id="statusSelect" name="status" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" onchange="handleStatusChange()">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Payment Fields -->
+                    <div id="paymentFields" class="space-y-4 hidden">
+                        <div>
+                            <label for="paymentStatusSelect" class="block text-sm font-medium text-gray-700 mb-1">Payment Status</label>
+                            <select id="paymentStatusSelect" name="paymentStatus" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="Not Paid">Not Paid</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="isCashCollected" name="cashCollected" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" onchange="handleCashCollectedChange()">
+                                <label for="isCashCollected" class="ml-2 block text-sm text-gray-700">Cash Collected from Customer</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Cash Collection Fields -->
+                        <div id="cashCollectionFields" class="space-y-4 hidden">
+                            <div>
+                                <label for="amountCollected" class="block text-sm font-medium text-gray-700 mb-1">Amount Collected (₱)</label>
+                                <input type="number" id="amountCollected" name="amountCollected" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" step="0.01" min="0">
+                            </div>
+                            <div>
+                                <label for="amountTendered" class="block text-sm font-medium text-gray-700 mb-1">Amount Tendered (₱)</label>
+                                <input type="number" id="amountTendered" name="amountTendered" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" step="0.01" min="0" onchange="calculateChange()">
+                            </div>
+                            <div>
+                                <label for="changeAmount" class="block text-sm font-medium text-gray-700 mb-1">Change (₱)</label>
+                                <input type="text" id="changeAmount" class="block w-full bg-gray-50 border-gray-300 rounded-md shadow-sm" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notes Field -->
+                    <div>
+                        <label for="notesField" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+                        <textarea id="notesField" name="notes" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" rows="3" placeholder="Optional notes about this delivery..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t px-4 py-3 flex justify-end space-x-3">
+                <button type="button" onclick="closeUpdateModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors">
+                    Cancel
+                </button>
+                <button type="submit" id="updateStatusBtn" class="px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition-colors">
+                    Update Status
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Scripts for the Deliveries page
+    </script>
+}

@@ -1,0 +1,221 @@
+@model IEnumerable<TransportHub.Models.RouteOptimization>
+@{
+    ViewData["Title"] = "My Routes";
+    Layout = "~/Views/Shared/_DriverLayout.cshtml";
+}
+
+<div class="p-6">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">My Routes</h1>
+        <p class="mt-2 text-gray-600">View and manage your assigned delivery routes</p>
+    </div>
+
+    <!-- Active Route Card -->
+    @if (Model.Any(r => r.RouteStatus == "Active" || r.RouteStatus == "In Progress"))
+    {
+        var activeRoute = Model.First(r => r.RouteStatus == "Active" || r.RouteStatus == "In Progress");
+        <div class="mb-8 bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-900">Active Route</h2>
+                    <span class="px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                        @activeRoute.RouteStatus
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Route Date</p>
+                        <p class="text-lg font-medium">@activeRoute.RouteDate.ToString("MMM dd, yyyy")</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Total Distance</p>
+                        <p class="text-lg font-medium">@activeRoute.TotalDistance.ToString("F1") km</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-sm text-gray-500 mb-1">Estimated Duration</p>
+                        <p class="text-lg font-medium">
+                            @{
+                                var duration = activeRoute.EstimatedDuration;
+                                @($"{(int)duration.TotalHours}h {duration.Minutes}m {duration.Seconds}s")
+                            }
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-6">
+                    <h3 class="text-lg font-semibold mb-4">Delivery Stops</h3>
+                    <div class="space-y-4">
+                        @foreach (var stop in activeRoute.OptimizedStops)
+                        {
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-semibold">
+                                    @stop.SequenceNumber
+                                </div>
+                                <div class="flex-grow">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-medium text-gray-900">@stop.ReceiverName</h4>
+                                        <span class="text-sm text-gray-500">@stop.EstimatedArrivalTime.ToString("hh:mm tt")</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm mt-1">@stop.Address</p>
+                                    @if (stop.DistanceFromPrevious > 0)
+                                    {
+                                        <p class="text-sm text-gray-500 mt-1">@stop.DistanceFromPrevious.ToString("F1") km from previous stop</p>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end space-x-4">
+                    <button onclick="window.location.href='@Url.Action("ViewMap", "Driver", new { id = activeRoute.Id })'"
+                            class="px-4 py-2 bg-white border-2 border-black text-black rounded-lg hover:bg-gray-50 transition-colors">
+                        View Map
+                    </button>
+                    <form method="post" action="@Url.Action("CompleteRoute", "Driver", new { id = activeRoute.Id })">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+                            Complete Route
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Route History -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        <div class="p-6">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">Route History</h2>
+            
+            <!-- Desktop Table View -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr>
+                            <th class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Date
+                            </th>
+                            <th class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Stops
+                            </th>
+                            <th class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Distance
+                            </th>
+                            <th class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Duration
+                            </th>
+                            <th class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Status
+                            </th>
+                            <th class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach (var route in Model.Where(r => r.RouteStatus != "Active" && r.RouteStatus != "In Progress"))
+                        {
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-center">
+                                    @route.RouteDate.ToString("MMM dd, yyyy")
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-center">
+                                    @route.OptimizedStops.Count stops
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-center">
+                                    @route.TotalDistance.ToString("F1") km
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-center">
+                                    @{
+                                        var duration = route.EstimatedDuration;
+                                        @($"{(int)duration.TotalHours}h {duration.Minutes}m {duration.Seconds}s")
+                                    }
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    @{
+                                        var statusColor = route.RouteStatus switch
+                                        {
+                                            "Completed" => "bg-green-100 text-green-800",
+                                            "Cancelled" => "bg-red-100 text-red-800",
+                                            _ => "bg-gray-100 text-gray-800"
+                                        };
+                                    }
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full @statusColor">
+                                        @route.RouteStatus
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-center">
+                                    <button onclick="window.location.href='@Url.Action("ViewRoute", "Driver", new { id = route.Id })'"
+                                            class="inline-flex items-center px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-all duration-200 transform hover:scale-105 shadow-md hover:shadow-lg">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                        View Details
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mobile Card View -->
+            <div class="md:hidden space-y-4">
+                @foreach (var route in Model.Where(r => r.RouteStatus != "Active" && r.RouteStatus != "In Progress"))
+                {
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">@route.RouteDate.ToString("MMM dd, yyyy")</span>
+                            @{
+                                var statusColor = route.RouteStatus switch
+                                {
+                                    "Completed" => "bg-green-100 text-green-800",
+                                    "Cancelled" => "bg-red-100 text-red-800",
+                                    _ => "bg-gray-100 text-gray-800"
+                                };
+                            }
+                            <span class="px-2 py-1 rounded-full text-xs font-medium @statusColor">
+                                @route.RouteStatus
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+                            <div>
+                                <p class="text-gray-500">Stops</p>
+                                <p>@route.OptimizedStops.Count stops</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">Distance</p>
+                                <p>@route.TotalDistance.ToString("F1") km</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500">Duration</p>
+                                <p>@{
+                                    var mobileDuration = route.EstimatedDuration;
+                                    @($"{(int)mobileDuration.TotalHours}h {mobileDuration.Minutes}m {mobileDuration.Seconds}s")
+                                }</p>
+                            </div>
+                        </div>
+                        <button onclick="window.location.href='@Url.Action("ViewRoute", "Driver", new { id = route.Id })'"
+                                class="w-full text-center px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-all duration-200 transform hover:scale-105 shadow-md hover:shadow-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            View Details
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Add any JavaScript functionality here
+    </script>
+}

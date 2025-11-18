@@ -1,0 +1,284 @@
+﻿@model IEnumerable<TransportHub.Models.BookingInfo>
+@{
+    ViewData["Title"] = "Vehicle Fleet Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var vehicleDistributions = ViewBag.VehicleDistributions as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var completedDeliveries = ViewBag.CompletedDeliveries as Dictionary<string, int> ?? new Dictionary<string, int>();
+
+    int GetVehicleCount(string vehicleType) => vehicleDistributions.ContainsKey(vehicleType) ? vehicleDistributions[vehicleType] : 0;
+    int GetCompletedDeliveries(string vehicleType) => completedDeliveries.ContainsKey(vehicleType) ? completedDeliveries[vehicleType] : 0;
+}
+
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Vehicle Fleet Management</h1>
+                <p class="text-gray-600 mt-2">Real-time fleet status and delivery performance</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Type Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Motorcycle Card -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 border border-gray-100">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-2xl text-gray-800">
+                        <i class="fas fa-motorcycle"></i>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="h-2 w-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">Active</span>
+                    </div>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Motorcycle</h3>
+                <p class="text-gray-600 text-sm mb-4">Ideal for small packages and quick deliveries in urban areas</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Max Load:</span>
+                        <span class="font-medium text-gray-800">20kg</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Range:</span>
+                        <span class="font-medium text-gray-800">City</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-500">Completed Deliveries</span>
+                    <div class="flex items-center">
+                        <span class="text-sm font-semibold text-gray-900">@GetCompletedDeliveries("Motorcycle")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Car Card -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 border border-gray-100">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-2xl text-gray-800">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="h-2 w-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">Active</span>
+                    </div>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Car</h3>
+                <p class="text-gray-600 text-sm mb-4">Perfect for medium-sized packages and comfortable transport</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Max Load:</span>
+                        <span class="font-medium text-gray-800">200kg</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Range:</span>
+                        <span class="font-medium text-gray-800">City & Suburban</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-500">Completed Deliveries</span>
+                    <div class="flex items-center">
+                        <span class="text-sm font-semibold text-gray-900">@GetCompletedDeliveries("Car")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Van Card -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 border border-gray-100">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-2xl text-gray-800">
+                        <i class="fas fa-shuttle-van"></i>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="h-2 w-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">Active</span>
+                    </div>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Van</h3>
+                <p class="text-gray-600 text-sm mb-4">Suitable for multiple packages and medium-distance deliveries</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Max Load:</span>
+                        <span class="font-medium text-gray-800">1000kg</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Range:</span>
+                        <span class="font-medium text-gray-800">Regional</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-500">Completed Deliveries</span>
+                    <div class="flex items-center">
+                        <span class="text-sm font-semibold text-gray-900">@GetCompletedDeliveries("Van")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Truck Card -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 border border-gray-100">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-2xl text-gray-800">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="h-2 w-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">Active</span>
+                    </div>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Truck</h3>
+                <p class="text-gray-600 text-sm mb-4">For heavy cargo and long-distance transportation needs</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Max Load:</span>
+                        <span class="font-medium text-gray-800">5000kg</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">Range:</span>
+                        <span class="font-medium text-gray-800">National</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-500">Completed Deliveries</span>
+                    <div class="flex items-center">
+                        <span class="text-sm font-semibold text-gray-900">@GetCompletedDeliveries("Truck")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fleet Analytics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Delivery Status -->
+        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Delivery Status</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Delivered</span>
+                    <span class="text-green-600 font-medium">@Model.Count(b => b.ShipmentStatus == "Delivered")</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">In Transit</span>
+                    <span class="text-blue-600 font-medium">@Model.Count(b => b.ShipmentStatus == "In Transit")</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Pending</span>
+                    <span class="text-yellow-600 font-medium">@Model.Count(b => b.ShipmentStatus == "Pending")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vehicle Performance -->
+        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Vehicle Performance</h3>
+            <div class="space-y-4">
+                @{
+                    var totalDeliveries = Model.Count(b => b.ShipmentStatus == "Delivered");
+                    var onTimeDeliveries = Model.Count(b => b.ShipmentStatus == "Delivered" && b.ExpectedDeliveryDate >= DateTime.Now);
+                    var onTimeRate = totalDeliveries > 0 ? (onTimeDeliveries * 100 / totalDeliveries) : 0;
+                }
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Total Deliveries</span>
+                    <span class="text-gray-800 font-medium">@totalDeliveries</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">On-Time Rate</span>
+                    <span class="text-gray-800 font-medium">@onTimeRate%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Active Routes</span>
+                    <span class="text-gray-800 font-medium">@Model.Count(b => b.ShipmentStatus == "In Transit")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vehicle Distribution -->
+        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Vehicle Distribution</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Motorcycle</span>
+                    <span class="text-gray-800 font-medium">@GetVehicleCount("Motorcycle")</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Car</span>
+                    <span class="text-gray-800 font-medium">@GetVehicleCount("Car")</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Van</span>
+                    <span class="text-gray-800 font-medium">@GetVehicleCount("Van")</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">Truck</span>
+                    <span class="text-gray-800 font-medium">@GetVehicleCount("Truck")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Deliveries -->
+    <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Deliveries</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order Details</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tracking Number</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delivery Date</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var booking in Model.Where(b => b.ShipmentStatus == "Delivered").OrderByDescending(b => b.LastUpdatedAt).Take(5))
+                    {
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <i class="@(booking.ShipmentCarrier.ToLower() switch {
+                                        "motorcycle" => "fas fa-motorcycle",
+                                        "car" => "fas fa-car",
+                                        "van" => "fas fa-shuttle-van",
+                                        "truck" => "fas fa-truck",
+                                        _ => "fas fa-truck"
+                                    }) text-gray-400 mr-2"></i>
+                                    <span class="text-sm text-gray-900">@booking.ShipmentCarrier</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@booking.OrderDetails</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@booking.ShipmentTrackingNumber</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">@booking.ShipmentStatus</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                @(booking.LastUpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "N/A")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-font-awesome-kit.js" crossorigin="anonymous"></script>
+}

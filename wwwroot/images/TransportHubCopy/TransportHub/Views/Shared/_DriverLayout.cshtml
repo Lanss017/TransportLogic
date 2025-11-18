@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TransportHub Driver Panel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TransportHub.styles.css" asp-append-version="true" />
+    <script src="https://kit.fontawesome.com/your-font-awesome-kit.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="min-h-screen bg-gray-100">
+        <!-- Sidebar -->
+        <nav class="fixed top-0 left-0 h-full w-64 bg-blue-800 text-white p-4">
+            <div class="flex items-center justify-center mb-8">
+                <img src="/images/logo.png" alt="TransportHub Logo" class="h-12">
+            </div>
+            
+            <div class="space-y-2">
+                <a asp-controller="DriverPanel" asp-action="Index" 
+                   class="flex items-center space-x-2 p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <a asp-controller="DriverPanel" asp-action="Assignments" 
+                   class="flex items-center space-x-2 p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-route"></i>
+                    <span>My Assignments</span>
+                </a>
+                
+                <a asp-controller="DriverPanel" asp-action="Profile" 
+                   class="flex items-center space-x-2 p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="ml-64 p-8">
+            <!-- Top Navigation Bar -->
+            <nav class="bg-white shadow-sm rounded-lg mb-8">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex items-center">
+                            <h1 class="text-2xl font-semibold text-gray-900">@ViewData["Title"]</h1>
+                        </div>
+                        <div class="flex items-center">
+                            <partial name="_LoginPartial" />
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

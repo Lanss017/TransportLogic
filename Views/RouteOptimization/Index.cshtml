@@ -1,0 +1,206 @@
+@model List<TransportHub.Models.ViewModels.BookingDetailsViewModel>
+@{
+    ViewData["Title"] = "Route Optimization";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mx-auto px-4 py-8">
+    <h2 class="text-2xl font-bold mb-6">Route Optimization</h2>
+
+    <!-- Bookings Selection -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <h3 class="text-xl font-semibold mb-4">Select Bookings for Route</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead>
+                    <tr>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <input type="checkbox" id="selectAll" class="form-checkbox h-4 w-4 text-blue-600">
+                        </th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Tracking Number
+                        </th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Sender
+                        </th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Receiver
+                        </th>
+                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Delivery Date
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" 
+                                       class="booking-checkbox form-checkbox h-4 w-4 text-blue-600" 
+                                       value="@item.Booking.Id"
+                                       data-sender-address="@item.ShipmentRecord?.SenderAddress"
+                                       data-receiver-address="@item.ShipmentRecord?.ReceiverAddress">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @item.Booking.ShipmentTrackingNumber
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">@item.ShipmentRecord?.SenderName</div>
+                                <div class="text-sm text-gray-500">@item.ShipmentRecord?.SenderCity</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">@item.ShipmentRecord?.ReceiverName</div>
+                                <div class="text-sm text-gray-500">@item.ShipmentRecord?.ReceiverCity</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @item.ShipmentRecord?.DeliveryEndDate.ToString("MMM dd, yyyy")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Route Configuration -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <h3 class="text-xl font-semibold mb-4">Route Configuration</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Starting Point</label>
+                <input type="text" id="startingPoint" class="form-input w-full rounded-md" placeholder="Enter starting address">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Delivery Date</label>
+                <input type="date" id="deliveryDate" class="form-input w-full rounded-md">
+            </div>
+        </div>
+        <div class="mt-6">
+            <button onclick="optimizeRoute()" class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700">
+                Optimize Route
+            </button>
+        </div>
+    </div>
+
+    <!-- Route Results -->
+    <div id="routeResults" class="bg-white rounded-lg shadow-lg p-6" style="display: none;">
+        <h3 class="text-xl font-semibold mb-4">Optimized Route</h3>
+        <div id="routeDetails"></div>
+        <div id="map" class="w-full h-96 mt-4"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script>
+    <script>
+        // Your existing JavaScript code here
+        document.getElementById('selectAll').addEventListener('change', function() {
+            document.querySelectorAll('.booking-checkbox').forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+
+        function optimizeRoute() {
+            const selectedBookings = Array.from(document.querySelectorAll('.booking-checkbox:checked')).map(cb => cb.value);
+            const startingPoint = document.getElementById('startingPoint').value;
+            const deliveryDate = document.getElementById('deliveryDate').value;
+
+            if (!selectedBookings.length) {
+                alert('Please select at least one booking.');
+                return;
+            }
+
+            if (!startingPoint) {
+                alert('Please enter a starting point.');
+                return;
+            }
+
+            if (!deliveryDate) {
+                alert('Please select a delivery date.');
+                return;
+            }
+
+            // Call your route optimization endpoint here
+            fetch('/Admin/OptimizeRoute', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    selectedBookings: selectedBookings,
+                    startingPoint: startingPoint,
+                    deliveryDate: deliveryDate
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayRoute(data.route);
+                } else {
+                    alert('Error optimizing route: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error optimizing route');
+            });
+        }
+
+        function displayRoute(route) {
+            const resultsDiv = document.getElementById('routeResults');
+            const detailsDiv = document.getElementById('routeDetails');
+            
+            resultsDiv.style.display = 'block';
+            
+            // Display route details
+            let html = `
+                <div class="mb-4">
+                    <p class="font-medium">Total Distance: ${route.totalDistance} km</p>
+                    <p class="font-medium">Estimated Duration: ${route.totalDuration} minutes</p>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-medium">Stops:</h4>
+                    <ol class="list-decimal list-inside">
+            `;
+            
+            route.stops.forEach(stop => {
+                html += `<li class="ml-4">${stop.address}</li>`;
+            });
+            
+            html += `</ol></div>`;
+            detailsDiv.innerHTML = html;
+
+            // Initialize and display the map
+            initMap(route.stops);
+        }
+
+        function initMap(stops) {
+            const map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 12,
+                center: { lat: stops[0].lat, lng: stops[0].lng }
+            });
+
+            // Add markers for each stop
+            stops.forEach((stop, index) => {
+                new google.maps.Marker({
+                    position: { lat: stop.lat, lng: stop.lng },
+                    map: map,
+                    label: (index + 1).toString()
+                });
+            });
+
+            // Draw route line if you have the path coordinates
+            if (stops.length > 1) {
+                const path = new google.maps.Polyline({
+                    path: stops.map(stop => ({ lat: stop.lat, lng: stop.lng })),
+                    geodesic: true,
+                    strokeColor: '#FF0000',
+                    strokeOpacity: 1.0,
+                    strokeWeight: 2
+                });
+                path.setMap(map);
+            }
+        }
+    </script>
+} 

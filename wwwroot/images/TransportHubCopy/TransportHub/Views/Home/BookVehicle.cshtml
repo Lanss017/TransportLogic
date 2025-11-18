@@ -1,0 +1,534 @@
+@model TransportHub.Models.ShipmentRecord
+
+@{
+    ViewData["Title"] = "Book Vehicle";
+}
+
+<!-- Page Layout -->
+<div class="flex justify-center pt-24 items-center px-10 min-h-screen bg-white">
+    <!-- Left Side: Logo & Description -->
+    <div class="hidden md:flex flex-col items-center justify-center w-1/2 px-10 text-center">
+        <img src="~/images/logo.png" alt="Company Logo" class="w-45 h-50 mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Fast & Reliable Shipping</h1>
+        <p class="text-gray-700 mt-4">Ship your packages with ease and confidence. We ensure secure and timely deliveries every time.</p>
+    </div>
+
+    <!-- Right Side: Form -->
+    <section class="w-full  md:w-1/2 bg-white p-8 shadow-2xl rounded-lg">
+        <h2 class="text-2xl font-semibold text-gray-800 text-center mb-6">🚚 Create a Shipment</h2>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                <strong class="font-bold">Error!</strong>
+                <span class="block sm:inline">Please check the form for errors.</span>
+                <div class="mt-2">
+                    @Html.ValidationSummary(false, "", new { @class = "text-sm" })
+                </div>
+            </div>
+        }
+
+        <form method="post" asp-action="BookVehicle" asp-controller="Home">
+            @Html.AntiForgeryToken()
+            
+            <!-- Sender Information -->
+            <fieldset class="mb-6">
+                <legend class="text-lg font-semibold text-gray-700 mb-4">📍 Sender Information</legend>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                               type="text" asp-for="SenderName" placeholder="Full Name" required>
+                        <span asp-validation-for="SenderName" class="text-red-500 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                               type="text" asp-for="SenderAddress" 
+                               placeholder="Example: 123 Jacinto St, Poblacion District, Davao City, 8000, Philippines" required>
+                        <span asp-validation-for="SenderAddress" class="text-red-500 text-sm"></span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-500 mt-1">Enter complete address with building number, street name, district, city, postal code, and country</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <select class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                                    asp-for="SenderCity" required>
+                                <option value="">Select Location</option>
+                                <optgroup label="Davao City">
+                                    <option value="Matina, Davao City">Matina, Davao City</option>
+                                    <option value="Buhangin, Davao City">Buhangin, Davao City</option>
+                                    <option value="Toril, Davao City">Toril, Davao City</option>
+                                    <option value="Calinan, Davao City">Calinan, Davao City</option>
+                                    <option value="Bunawan, Davao City">Bunawan, Davao City</option>
+                                    <option value="Panacan, Davao City">Panacan, Davao City</option>
+                                    <option value="Sasa, Davao City">Sasa, Davao City</option>
+                                    <option value="Talomo, Davao City">Talomo, Davao City</option>
+                                    <option value="Agdao, Davao City">Agdao, Davao City</option>
+                                    <option value="Poblacion, Davao City">Poblacion, Davao City</option>
+                                </optgroup>
+                            </select>
+                            <span asp-validation-for="SenderCity" class="text-red-500 text-sm"></span>
+                        </div>
+                        <div>
+                            <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                                   type="text" asp-for="SenderPostalCode" placeholder="Postal Code" required>
+                            <span asp-validation-for="SenderPostalCode" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Receiver Information -->
+            <fieldset class="mb-6">
+                <legend class="text-lg font-semibold text-gray-700 mb-4">📦 Receiver Information</legend>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                               type="text" asp-for="ReceiverName" placeholder="Full Name" required>
+                        <span asp-validation-for="ReceiverName" class="text-red-500 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                               type="text" asp-for="ReceiverAddress" 
+                               placeholder="Example: 456 J.P. Laurel Ave, Bajada, Davao City, 8000, Philippines" required>
+                        <span asp-validation-for="ReceiverAddress" class="text-red-500 text-sm"></span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <select class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                                    asp-for="ReceiverCity" required>
+                                <option value="">Select Location</option>
+                                <optgroup label="Davao City">
+                                    <option value="Matina, Davao City">Matina, Davao City</option>
+                                    <option value="Buhangin, Davao City">Buhangin, Davao City</option>
+                                    <option value="Toril, Davao City">Toril, Davao City</option>
+                                    <option value="Calinan, Davao City">Calinan, Davao City</option>
+                                    <option value="Bunawan, Davao City">Bunawan, Davao City</option>
+                                    <option value="Panacan, Davao City">Panacan, Davao City</option>
+                                    <option value="Sasa, Davao City">Sasa, Davao City</option>
+                                    <option value="Talomo, Davao City">Talomo, Davao City</option>
+                                    <option value="Agdao, Davao City">Agdao, Davao City</option>
+                                    <option value="Poblacion, Davao City">Poblacion, Davao City</option>
+                                </optgroup>
+                            </select>
+                            <span asp-validation-for="ReceiverCity" class="text-red-500 text-sm"></span>
+                        </div>
+                        <div>
+                            <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                                   type="text" asp-for="ReceiverPostalCode" placeholder="Postal Code" required>
+                            <span asp-validation-for="ReceiverPostalCode" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Contact Information -->
+            <fieldset class="mb-6">
+                <legend class="text-lg font-semibold text-gray-700 mb-4">📞 Contact Information</legend>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                               type="tel" asp-for="PhoneNumber" required
+                               placeholder="Phone Number (e.g., 09XX-XXX-XXXX)">
+                        <span asp-validation-for="PhoneNumber" class="text-red-500 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <input class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                               type="email" asp-for="Email" required
+                               placeholder="Email Address">
+                        <span asp-validation-for="Email" class="text-red-500 text-sm"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Vehicle Selection -->
+            <div class="mb-6">
+                <label class="block text-lg font-semibold text-gray-700 mb-4">🚗 Select a Vehicle</label>
+                <div>
+                    <select class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                            asp-for="VehicleType" required>
+                        <option value="">Choose a vehicle</option>
+                        <option value="Van">Van</option>
+                        <option value="Truck">Truck</option>
+                        <option value="Motorcycle">Motorcycle</option>
+                    </select>
+                    <span asp-validation-for="VehicleType" class="text-red-500 text-sm"></span>
+                </div>
+            </div>
+
+            <!-- Delivery Schedule -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Delivery Start Date & Time:</label>
+                    <input type="datetime-local" 
+                           id="deliveryStartDate"
+                           asp-for="DeliveryStartDate" 
+                           required
+                           class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400"
+                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                           onchange="updateMinEndDate()">
+                    <span asp-validation-for="DeliveryStartDate" class="text-red-500 text-sm"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Delivery End Date & Time:</label>
+                    <input type="datetime-local" 
+                           id="deliveryEndDate"
+                           asp-for="DeliveryEndDate" 
+                           required
+                           class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400"
+                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")">
+                    <span asp-validation-for="DeliveryEndDate" class="text-red-500 text-sm"></span>
+                </div>
+            </div>
+
+            <!-- Pickup Options -->
+            <fieldset class="mb-6">
+                <legend class="text-lg font-semibold text-gray-700 mb-4">🚚 Collection or Drop-off</legend>
+                <div class="space-y-2">
+                    <label class="flex items-center space-x-2 p-2 border rounded-md cursor-pointer">
+                        <input type="radio" asp-for="PickupOption" value="dropoff" required>
+                        <span>I'm going to drop it off. <strong>Free</strong></span>
+                    </label>
+
+                    <label class="flex items-center space-x-2 p-2 border rounded-md cursor-pointer">
+                        <input type="radio" asp-for="PickupOption" value="collection" required>
+                        <span>I need to schedule a collection. <strong class="text-red-500">P130.00</strong></span>
+                    </label>
+                    <span asp-validation-for="PickupOption" class="text-red-500 text-sm"></span>
+                </div>
+            </fieldset>
+
+            <!-- Payment Method -->
+            <fieldset class="mb-6">
+                <legend class="text-lg font-semibold text-gray-700 mb-4">💳 Payment Method</legend>
+                
+                <!-- Distance and Payment Information -->
+                <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Delivery Distance:</p>
+                            <p class="text-lg font-semibold text-gray-900">
+                                <span id="distanceDisplay">Select both locations</span>
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-700">Total Payment:</p>
+                            <p class="text-lg font-semibold text-green-600">
+                                ₱<span id="paymentDisplay">0.00</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <h4 class="text-sm font-medium text-gray-700 mb-2">Payment Breakdown:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>Base Delivery Fee:</div>
+                            <div class="text-right">₱<span id="basePaymentDisplay">0.00</span></div>
+                            <div>Collection Fee:</div>
+                            <div class="text-right">₱<span id="collectionFeeDisplay">0.00</span></div>
+                            <div class="font-medium">Total Payment:</div>
+                            <div class="text-right font-medium">₱<span id="totalPaymentDisplay">0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="DistanceInMeters" id="distanceInMeters" />
+                <input type="hidden" asp-for="CalculatedPayment" id="calculatedPayment" />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label class="relative flex flex-col bg-white p-4 border rounded-lg cursor-pointer hover:border-gray-400 focus-within:ring-2 focus-within:ring-black">
+                        <input type="radio" asp-for="PaymentMethod" value="Cash" class="sr-only peer" required checked>
+                        <div class="flex items-center">
+                            <span class="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full mr-3">
+                                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <span class="text-sm font-medium text-gray-900">Cash</span>
+                                <p class="text-xs text-gray-500">Pay with cash upon pickup/delivery</p>
+                            </div>
+                        </div>
+                        <div class="absolute top-4 right-4 flex items-center justify-center w-5 h-5 border border-gray-300 rounded-full peer-checked:bg-black peer-checked:border-transparent">
+                            <svg class="hidden w-3 h-3 text-white peer-checked:block" fill="currentColor" viewBox="0 0 12 12">
+                                <path d="M3.707 5.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4a1 1 0 00-1.414-1.414L5 6.586 3.707 5.293z"/>
+                            </svg>
+                        </div>
+                    </label>
+
+                    <label class="relative flex flex-col bg-gray-50 p-4 border rounded-lg cursor-not-allowed opacity-60">
+                        <input type="radio" disabled class="sr-only peer">
+                        <div class="flex items-center">
+                            <span class="flex items-center justify-center w-10 h-10 bg-gray-200 rounded-full mr-3">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <span class="text-sm font-medium text-gray-400">GCash</span>
+                                <p class="text-xs text-gray-400">Currently unavailable</p>
+                                <p class="text-xs text-gray-400 mt-1">We're working on bringing GCash payments soon!</p>
+                            </div>
+                        </div>
+                        <div class="absolute top-4 right-4 flex items-center justify-center w-5 h-5 border border-gray-200 rounded-full bg-gray-100"></div>
+                    </label>
+                </div>
+                <span asp-validation-for="PaymentMethod" class="text-red-500 text-sm block mt-2"></span>
+            </fieldset>
+
+            <!-- Description -->
+            <fieldset class="mb-6">
+                <legend class="text-lg font-semibold text-gray-700 mb-4">📝 Shipment Details</legend>
+                <div>
+                    <textarea class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-400" 
+                              rows="4" required asp-for="Description" 
+                              placeholder="Describe the shipment (items, special handling instructions, etc.)"></textarea>
+                    <span asp-validation-for="Description" class="text-red-500 text-sm"></span>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="w-full p-2 bg-black text-white rounded-lg hover:bg-gray-800">
+                Create Shipment
+            </button>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Predefined distances between locations in meters
+        const distanceMatrix = {
+            "Poblacion, Davao City": {
+                "Poblacion, Davao City": 0,
+                "Talomo, Davao City": 5000,
+                "Buhangin, Davao City": 4500,
+                "Toril, Davao City": 12000,
+                "Bunawan, Davao City": 14000,
+                "Calinan, Davao City": 16000,
+                "Panacan, Davao City": 11000,
+                "Sasa, Davao City": 10000,
+                "Agdao, Davao City": 3000,
+                "Matina, Davao City": 6000
+            },
+            "Talomo, Davao City": {
+                "Poblacion, Davao City": 5000,
+                "Talomo, Davao City": 0,
+                "Buhangin, Davao City": 9500,
+                "Toril, Davao City": 7000,
+                "Bunawan, Davao City": 19000,
+                "Calinan, Davao City": 21000,
+                "Panacan, Davao City": 16000,
+                "Sasa, Davao City": 15000,
+                "Agdao, Davao City": 8000,
+                "Matina, Davao City": 3000
+            },
+            "Buhangin, Davao City": {
+                "Poblacion, Davao City": 4500,
+                "Talomo, Davao City": 9500,
+                "Buhangin, Davao City": 0,
+                "Toril, Davao City": 16500,
+                "Bunawan, Davao City": 9500,
+                "Calinan, Davao City": 20500,
+                "Panacan, Davao City": 6500,
+                "Sasa, Davao City": 5500,
+                "Agdao, Davao City": 3500,
+                "Matina, Davao City": 8500
+            },
+            "Toril, Davao City": {
+                "Poblacion, Davao City": 12000,
+                "Talomo, Davao City": 7000,
+                "Buhangin, Davao City": 16500,
+                "Toril, Davao City": 0,
+                "Bunawan, Davao City": 26000,
+                "Calinan, Davao City": 18000,
+                "Panacan, Davao City": 23000,
+                "Sasa, Davao City": 22000,
+                "Agdao, Davao City": 15000,
+                "Matina, Davao City": 4000
+            },
+            "Bunawan, Davao City": {
+                "Poblacion, Davao City": 14000,
+                "Talomo, Davao City": 19000,
+                "Buhangin, Davao City": 9500,
+                "Toril, Davao City": 26000,
+                "Bunawan, Davao City": 0,
+                "Calinan, Davao City": 30000,
+                "Panacan, Davao City": 3000,
+                "Sasa, Davao City": 4000,
+                "Agdao, Davao City": 11000,
+                "Matina, Davao City": 20000
+            },
+            "Calinan, Davao City": {
+                "Poblacion, Davao City": 16000,
+                "Talomo, Davao City": 21000,
+                "Buhangin, Davao City": 20500,
+                "Toril, Davao City": 18000,
+                "Bunawan, Davao City": 30000,
+                "Calinan, Davao City": 0,
+                "Panacan, Davao City": 27000,
+                "Sasa, Davao City": 26000,
+                "Agdao, Davao City": 19000,
+                "Matina, Davao City": 22000
+            },
+            "Panacan, Davao City": {
+                "Poblacion, Davao City": 11000,
+                "Talomo, Davao City": 16000,
+                "Buhangin, Davao City": 6500,
+                "Toril, Davao City": 23000,
+                "Bunawan, Davao City": 3000,
+                "Calinan, Davao City": 27000,
+                "Panacan, Davao City": 0,
+                "Sasa, Davao City": 1000,
+                "Agdao, Davao City": 8000,
+                "Matina, Davao City": 17000
+            },
+            "Sasa, Davao City": {
+                "Poblacion, Davao City": 10000,
+                "Talomo, Davao City": 15000,
+                "Buhangin, Davao City": 5500,
+                "Toril, Davao City": 22000,
+                "Bunawan, Davao City": 4000,
+                "Calinan, Davao City": 26000,
+                "Panacan, Davao City": 1000,
+                "Sasa, Davao City": 0,
+                "Agdao, Davao City": 7000,
+                "Matina, Davao City": 16000
+            },
+            "Agdao, Davao City": {
+                "Poblacion, Davao City": 3000,
+                "Talomo, Davao City": 8000,
+                "Buhangin, Davao City": 3500,
+                "Toril, Davao City": 15000,
+                "Bunawan, Davao City": 11000,
+                "Calinan, Davao City": 19000,
+                "Panacan, Davao City": 8000,
+                "Sasa, Davao City": 7000,
+                "Agdao, Davao City": 0,
+                "Matina, Davao City": 9000
+            },
+            "Matina, Davao City": {
+                "Poblacion, Davao City": 6000,
+                "Talomo, Davao City": 3000,
+                "Buhangin, Davao City": 8500,
+                "Toril, Davao City": 4000,
+                "Bunawan, Davao City": 20000,
+                "Calinan, Davao City": 22000,
+                "Panacan, Davao City": 17000,
+                "Sasa, Davao City": 16000,
+                "Agdao, Davao City": 9000,
+                "Matina, Davao City": 0
+            }
+        };
+
+        function calculateDistance() {
+            const senderCity = document.querySelector('[name="SenderCity"]').value;
+            const receiverCity = document.querySelector('[name="ReceiverCity"]').value;
+
+            if (!senderCity || !receiverCity) {
+                document.getElementById('distanceDisplay').textContent = 'Select both locations';
+                document.getElementById('paymentDisplay').textContent = '0.00';
+                document.getElementById('basePaymentDisplay').textContent = '0.00';
+                document.getElementById('totalPaymentDisplay').textContent = '0.00';
+                return;
+            }
+
+            const distance = distanceMatrix[senderCity][receiverCity];
+            const collectionFee = document.querySelector('[name="PickupOption"]:checked')?.value === 'collection' ? 130 : 0;
+            
+            // Calculate payments
+            const basePayment = Math.ceil(distance / 100) * 20; // 20 PHP per 100 meters
+            const totalPayment = basePayment + collectionFee;
+
+            // Update displays
+            document.getElementById('distanceDisplay').textContent = (distance / 1000).toFixed(2) + ' km';
+            document.getElementById('paymentDisplay').textContent = totalPayment.toFixed(2);
+            document.getElementById('distanceInMeters').value = distance;
+            document.getElementById('calculatedPayment').value = totalPayment;
+            document.getElementById('basePaymentDisplay').textContent = basePayment.toFixed(2);
+            document.getElementById('collectionFeeDisplay').textContent = collectionFee.toFixed(2);
+            document.getElementById('totalPaymentDisplay').textContent = totalPayment.toFixed(2);
+            
+            // Update GCash amount if modal is open
+            document.getElementById('gcashAmount').textContent = totalPayment.toFixed(2);
+        }
+
+        // Event listeners for location changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const senderCitySelect = document.querySelector('[name="SenderCity"]');
+            const receiverCitySelect = document.querySelector('[name="ReceiverCity"]');
+            
+            senderCitySelect.addEventListener('change', calculateDistance);
+            receiverCitySelect.addEventListener('change', calculateDistance);
+            
+            // Add event listeners for pickup option changes
+            document.querySelectorAll('[name="PickupOption"]').forEach(radio => {
+                radio.addEventListener('change', calculateDistance);
+            });
+            
+            // Calculate initial distance if both locations are selected
+            if (senderCitySelect.value && receiverCitySelect.value) {
+                calculateDistance();
+            }
+            
+            // Set initial min date for delivery inputs
+            var now = new Date();
+            var year = now.getFullYear();
+            var month = String(now.getMonth() + 1).padStart(2, '0');
+            var day = String(now.getDate()).padStart(2, '0');
+            var hours = String(now.getHours()).padStart(2, '0');
+            var minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            var minDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            document.getElementById('deliveryStartDate').min = minDateTime;
+            document.getElementById('deliveryEndDate').min = minDateTime;
+        });
+
+        // Existing date validation code
+        function updateMinEndDate() {
+            var startDate = document.getElementById('deliveryStartDate').value;
+            if (startDate) {
+                document.getElementById('deliveryEndDate').min = startDate;
+            }
+        }
+
+        function handlePaymentMethodChange(method) {
+            if (method === 'GCash') {
+                const amount = document.getElementById('paymentDisplay').textContent;
+                document.getElementById('gcashAmount').textContent = amount;
+                document.getElementById('gcashModal').classList.remove('hidden');
+            }
+        }
+
+        // GCash Modal Handlers
+        document.getElementById('openGcashButton').addEventListener('click', function() {
+            // Open GCash app using deep linking
+            window.location.href = 'gcash://send?number=09855259431&amount=' + document.getElementById('paymentDisplay').textContent;
+        });
+
+        document.getElementById('confirmPaymentButton').addEventListener('click', function() {
+            document.getElementById('gcashModal').classList.add('hidden');
+            // Enable form submission
+            document.querySelector('form').submit();
+        });
+
+        document.getElementById('cancelPaymentButton').addEventListener('click', function() {
+            document.getElementById('gcashModal').classList.add('hidden');
+            // Reset payment method selection
+            document.querySelector('[name="PaymentMethod"][value="Cash"]').checked = true;
+        });
+
+        // Prevent form submission if GCash is selected but payment is not confirmed
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const gcashSelected = document.querySelector('[name="PaymentMethod"][value="GCash"]').checked;
+            if (gcashSelected && !document.getElementById('gcashModal').classList.contains('hidden')) {
+                e.preventDefault();
+                alert('Please complete the GCash payment first.');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,249 @@
+@using TransportHub.Models.ViewModels
+@model TransportHub.Models.RouteOptimization
+@{
+    ViewData["Title"] = "Route Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var bookingDetails = (List<BookingDetailsViewModel>)ViewBag.BookingDetails;
+    var defaultStartingPoint = "3H8W+7HQ, New, Matina Pangi Rd";
+
+    // Format duration to include hours, minutes, and seconds
+    string FormatDuration(TimeSpan duration)
+    {
+        var parts = new List<string>();
+        if (duration.Hours > 0)
+            parts.Add($"{duration.Hours}h");
+        if (duration.Minutes > 0)
+            parts.Add($"{duration.Minutes}m");
+        if (duration.Seconds > 0)
+            parts.Add($"{duration.Seconds}s");
+        return parts.Count > 0 ? string.Join(" ", parts) : "0s";
+    }
+
+    // Generate ordered list of addresses including collection points
+    var addresses = new List<string>();
+    addresses.Add(string.IsNullOrEmpty(Model.StartingPoint) ? defaultStartingPoint : Model.StartingPoint);
+
+    foreach (var booking in bookingDetails)
+    {
+        if (booking.ShipmentRecord?.PickupOption == "Collection")
+        {
+            // For collection shipments, add sender address first
+            if (!string.IsNullOrEmpty(booking.ShipmentRecord.SenderAddress))
+            {
+                addresses.Add(booking.ShipmentRecord.SenderAddress);
+            }
+        }
+        // Add receiver address
+        if (!string.IsNullOrEmpty(booking.ShipmentRecord?.ReceiverAddress))
+        {
+            addresses.Add(booking.ShipmentRecord.ReceiverAddress);
+        }
+    }
+
+    var mapUrl = $"https://www.google.com/maps/dir/{string.Join("/", addresses.Select(Uri.EscapeDataString))}";
+}
+
+<div class="container mx-auto px-4 py-8">
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Route Details</h1>
+                <p class="text-gray-600">Route ID: R-@Model.Id.ToString("D4")</p>
+            </div>
+            <div class="flex space-x-4">
+                <a href="@Url.Action("Routes", "Admin")" class="border-2 border-gray-300 bg-white text-black px-5 py-2 rounded-md hover:bg-gray-200 transition duration-150">
+                    Back
+                </a>
+                <a href="@mapUrl" target="_blank" class="bg-black text-white px-4 py-2 rounded-md hover:bg-gray-800 transition duration-150">
+                    Open in Maps
+                </a>
+            </div>
+        </div>
+
+        <!-- Route Information -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-500 mb-1">Starting Point</h3>
+                <p class="text-lg font-semibold text-gray-800">@(string.IsNullOrEmpty(Model.StartingPoint) ? defaultStartingPoint : Model.StartingPoint)</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-500 mb-1">Total Distance</h3>
+                <p class="text-lg font-semibold text-gray-800">@Model.TotalDistance.ToString("F1") km</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-500 mb-1">Estimated Duration</h3>
+                <p class="text-lg font-semibold text-gray-800">@FormatDuration(Model.EstimatedDuration)</p>
+            </div>
+        </div>
+
+        <!-- Route Overview -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Route Overview</h2>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="relative">
+                    <!-- Starting Point -->
+                    <div class="flex items-center mb-8">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white font-bold">
+                            S
+                        </div>
+                        <div class="ml-4">
+                            <p class="font-semibold text-gray-800">Starting Point</p>
+                            <p class="text-gray-600">@(string.IsNullOrEmpty(Model.StartingPoint) ? defaultStartingPoint : Model.StartingPoint)</p>
+                        </div>
+                    </div>
+
+                    <!-- Vertical Line -->
+                    <div class="absolute left-5 top-10 bottom-10 w-0.5 bg-gray-300"></div>
+
+                    <!-- Stops -->
+                    @{
+                        var stopNumber = 1;
+                    }
+                    @foreach (var booking in bookingDetails)
+                    {
+                        if (booking.ShipmentRecord?.PickupOption == "Collection")
+                        {
+                            <!-- Collection Point -->
+                            <div class="flex items-center mb-8">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
+                                    @(stopNumber++)
+                                </div>
+                                <div class="ml-4">
+                                    <div class="flex items-center space-x-2">
+                                        <p class="font-semibold text-gray-800">Collection from: @booking.ShipmentRecord.SenderName</p>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            Collection
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-600">@booking.ShipmentRecord.SenderAddress</p>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Delivery Point -->
+                        <div class="flex items-center mb-8">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full @(booking.Status?.ToLower() == "delivered" ? "bg-emerald-500" : "bg-blue-500") flex items-center justify-center text-white font-bold">
+                                @(stopNumber++)
+                            </div>
+                            <div class="ml-4">
+                                <div class="flex items-center space-x-2">
+                                    <p class="font-semibold text-gray-800">Deliver to: @booking.ShipmentRecord?.ReceiverName</p>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                        @(booking.Status?.ToLower() switch {
+                                            "delivered" => "bg-emerald-100 text-emerald-800",
+                                            "completed" => "bg-emerald-100 text-emerald-800",
+                                            "in progress" => "bg-blue-100 text-blue-800",
+                                            _ => "bg-yellow-100 text-yellow-800"
+                                        })">
+                                        @booking.Status
+                                    </span>
+                                </div>
+                                <p class="text-gray-600">@booking.ShipmentRecord?.ReceiverAddress</p>
+                                <p class="text-sm text-gray-500 mt-1">Contact: @booking.ShipmentRecord?.PhoneNumber</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery Points Table -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Delivery Points</h2>
+            @if (bookingDetails != null && bookingDetails.Any())
+            {
+                <div class="overflow-x-auto bg-white rounded-lg shadow">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stop #</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @{
+                                var tableStopNumber = 1;
+                            }
+                            @foreach (var booking in bookingDetails)
+                            {
+                                @if (booking.ShipmentRecord?.PickupOption == "Collection")
+                                {
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@(tableStopNumber++)</td>
+                                        <td class="px-6 py-4 text-sm text-blue-600 font-medium">Collection</td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">@booking.ShipmentRecord.SenderAddress</td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">@booking.ShipmentRecord.SenderName</td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">@booking.ShipmentRecord.PhoneNumber</td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
+                                                Collection Point
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@(tableStopNumber++)</td>
+                                    <td class="px-6 py-4 text-sm text-green-600 font-medium">Delivery</td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">@booking.ShipmentRecord?.ReceiverAddress</td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">@booking.ShipmentRecord?.ReceiverName</td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">@booking.ShipmentRecord?.PhoneNumber</td>
+                                    <td class="px-6 py-4 text-sm">
+                                        <span class="@(booking.Status?.ToLower() switch {
+                                            "delivered" => "bg-emerald-100 text-emerald-800",
+                                            "completed" => "bg-emerald-100 text-emerald-800",
+                                            "in progress" => "bg-blue-100 text-blue-800",
+                                            _ => "bg-yellow-100 text-yellow-800"
+                                        }) px-2 py-1 rounded-full text-xs font-medium">
+                                            @booking.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="bg-gray-50 rounded-lg p-6 text-center text-gray-500">
+                    No delivery points available for this route.
+                </div>
+            }
+        </div>
+
+        <!-- Route Status -->
+        <div class="border-t pt-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500">Route Status</h3>
+                    <p class="mt-1">
+                        <span class="@(Model.RouteStatus?.ToLower() switch {
+                            "active" => "bg-emerald-100 text-emerald-800",
+                            "completed" => "bg-emerald-100 text-emerald-800",
+                            "planned" => "bg-purple-100 text-purple-800",
+                            "assigned" => "bg-blue-100 text-blue-800",
+                            "pending" => "bg-amber-100 text-amber-800",
+                            _ => "bg-gray-100 text-gray-800"
+                        }) px-3 py-1 rounded-full text-sm font-medium">
+                            @(Model.RouteStatus ?? "Pending")
+                        </span>
+                    </p>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Created on @Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Add any JavaScript functionality here if needed
+    </script>
+} 

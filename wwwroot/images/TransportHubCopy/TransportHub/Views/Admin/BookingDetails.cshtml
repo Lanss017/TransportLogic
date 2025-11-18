@@ -1,0 +1,58 @@
+@model TransportHub.Models.ViewModels.BookingDetailsViewModel
+
+<div class="container mx-auto px-4 py-8">
+    <h2 class="text-2xl font-bold mb-6">Booking Details</h2>
+
+    <div class="bg-white shadow-lg rounded-lg p-6 mb-6">
+        <h3 class="text-xl font-semibold mb-4">Booking Information</h3>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <p class="font-semibold">Tracking Number:</p>
+                <p>@Model.Booking.ShipmentTrackingNumber</p>
+            </div>
+            <div>
+                <p class="font-semibold">Status:</p>
+                <p>@Model.Booking.ShipmentStatus</p>
+            </div>
+            <div>
+                <p class="font-semibold">Carrier:</p>
+                <p>@Model.Booking.ShipmentCarrier</p>
+            </div>
+            <div>
+                <p class="font-semibold">Expected Delivery:</p>
+                <p>@Model.Booking.ExpectedDeliveryDate?.ToString("MMM dd, yyyy")</p>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.ShipmentRecord != null)
+    {
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <h3 class="text-xl font-semibold mb-4">Shipment Details</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <h4 class="font-semibold mb-2">Sender Information</h4>
+                    <p>@Model.ShipmentRecord.SenderName</p>
+                    <p>@Model.ShipmentRecord.SenderAddress</p>
+                    <p>@Model.ShipmentRecord.SenderCity, @Model.ShipmentRecord.SenderPostalCode</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Receiver Information</h4>
+                    <p>@Model.ShipmentRecord.ReceiverName</p>
+                    <p>@Model.ShipmentRecord.ReceiverAddress</p>
+                    <p>@Model.ShipmentRecord.ReceiverCity, @Model.ShipmentRecord.ReceiverPostalCode</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Contact Information</h4>
+                    <p>Phone: @Model.ShipmentRecord.PhoneNumber</p>
+                    <p>Email: @Model.ShipmentRecord.Email</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Delivery Schedule</h4>
+                    <p>Start: @Model.ShipmentRecord.DeliveryStartDate.ToString("MMM dd, yyyy HH:mm")</p>
+                    <p>End: @Model.ShipmentRecord.DeliveryEndDate.ToString("MMM dd, yyyy HH:mm")</p>
+                </div>
+            </div>
+        </div>
+    }
+</div> 

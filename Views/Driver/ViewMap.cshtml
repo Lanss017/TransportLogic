@@ -1,0 +1,167 @@
+@model TransportHub.Models.RouteOptimization
+@{
+    ViewData["Title"] = "Route Map";
+    Layout = "~/Views/Shared/_DriverLayout.cshtml";
+    
+    // Generate Google Maps URL with all stops
+    var addresses = new List<string>();
+    
+    // Add starting point
+    if (!string.IsNullOrEmpty(Model.StartingPoint))
+    {
+        addresses.Add(Model.StartingPoint);
+    }
+    else
+    {
+        addresses.Add("3H8W+7HQ, New, Matina Pangi Rd"); // Default starting point
+    }
+    
+    // Add all stops from the route
+    foreach (var stop in Model.OptimizedStops)
+    {
+        if (!string.IsNullOrEmpty(stop.Address))
+        {
+            addresses.Add(stop.Address);
+        }
+    }
+    
+    var mapUrl = $"https://www.google.com/maps/dir/{string.Join("/", addresses.Select(Uri.EscapeDataString))}";
+}
+
+<div class="p-6">
+    <!-- Header Section -->
+    <div class="mb-6 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Route Map</h1>
+            <p class="mt-2 text-gray-600">View your delivery route on the map</p>
+        </div>
+        <a href="@Url.Action("MyRoutes", "Driver")" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors">
+            Back to Routes
+        </a>
+    </div>
+    
+    <!-- Route Information -->
+    <div class="mb-6 bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">Route Date</p>
+                    <p class="text-lg font-medium">@Model.RouteDate.ToString("MMM dd, yyyy")</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">Total Distance</p>
+                    <p class="text-lg font-medium">@Model.TotalDistance.ToString("F1") km</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-500 mb-1">Estimated Duration</p>
+                    <p class="text-lg font-medium">@Model.EstimatedDuration.ToString("hh\\:mm\\:ss")</p>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <h3 class="text-lg font-semibold mb-2">Starting Point</h3>
+                <p class="text-gray-700">@(string.IsNullOrEmpty(Model.StartingPoint) ? "3H8W+7HQ, New, Matina Pangi Rd" : Model.StartingPoint)</p>
+            </div>
+            
+            <div class="mb-4">
+                <h3 class="text-lg font-semibold mb-2">Delivery Stops</h3>
+                <div class="space-y-2">
+                    @foreach (var stop in Model.OptimizedStops)
+                    {
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-semibold text-xs">
+                                @stop.SequenceNumber
+                            </div>
+                            <div>
+                                <p class="text-gray-800">@stop.ReceiverName</p>
+                                <p class="text-gray-600 text-sm">@stop.Address</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Route Visualization -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+        <div class="p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Route Visualization</h2>
+            
+            <div class="mb-4">
+                <a href="@mapUrl" target="_blank" class="w-full block px-4 py-3 bg-blue-600 text-white text-center rounded-lg hover:bg-blue-700 transition-colors">
+                    Open in Google Maps
+                </a>
+            </div>
+            
+            <!-- Visual Route Representation -->
+            <div class="py-6">
+                <div class="relative">
+                    <!-- Starting Point -->
+                    <div class="flex items-center mb-8">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white font-bold">
+                            S
+                        </div>
+                        <div class="ml-4">
+                            <p class="font-semibold text-gray-800">Starting Point</p>
+                            <p class="text-gray-600">@(string.IsNullOrEmpty(Model.StartingPoint) ? "3H8W+7HQ, New, Matina Pangi Rd" : Model.StartingPoint)</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Vertical Line -->
+                    <div class="absolute left-5 top-10 bottom-10 w-0.5 bg-gray-300"></div>
+                    
+                    <!-- Stops -->
+                    @foreach (var stop in Model.OptimizedStops)
+                    {
+                        <div class="flex items-center mb-8 relative">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
+                                @stop.SequenceNumber
+                            </div>
+                            <div class="ml-4">
+                                <p class="font-semibold text-gray-800">@stop.ReceiverName</p>
+                                <p class="text-gray-600">@stop.Address</p>
+                                <p class="text-sm text-gray-500">
+                                    @if (stop.DistanceFromPrevious > 0)
+                                    {
+                                        <span>@stop.DistanceFromPrevious.ToString("F1") km from previous stop</span>
+                                    }
+                                    <span class="ml-2">ETA: @stop.EstimatedArrivalTime.ToString("hh:mm tt")</span>
+                                </p>
+                            </div>
+                        </div>
+                    }
+                    
+                    <!-- Destination -->
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">
+                            D
+                        </div>
+                        <div class="ml-4">
+                            <p class="font-semibold text-gray-800">Final Destination</p>
+                            <p class="text-gray-600">@(Model.OptimizedStops.LastOrDefault()?.Address ?? "N/A")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <a href="@Url.Action("MyRoutes", "Driver")" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors mr-4">
+                    Back to Routes
+                </a>
+                <form method="post" action="@Url.Action("CompleteRoute", "Driver", new { id = Model.Id })">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+                        Complete Route
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Add any JavaScript functionality here
+    </script>
+} 

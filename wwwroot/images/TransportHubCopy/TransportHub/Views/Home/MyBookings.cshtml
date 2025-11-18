@@ -1,0 +1,155 @@
+@model IEnumerable<TransportHub.Models.ViewModels.BookingDetailsViewModel>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="min-h-screen bg-gray-50">
+    <div class="container mx-auto px-4 py-8 pt-[130px]">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">My Bookings</h1>
+            <p class="mt-2 text-sm text-gray-600">Manage and track all your shipments in one place</p>
+        </div>
+
+        <!-- Success Message -->
+        @if (ViewBag.SuccessMessage != null)
+        {
+            <div class="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded-r">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-green-700">@ViewBag.SuccessMessage</p>
+                        @if (ViewBag.TrackingNumber != null)
+                        {
+                            <p class="mt-2 text-sm text-green-700">
+                                <span class="font-medium">Tracking Number:</span> @ViewBag.TrackingNumber
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- No Bookings Message -->
+        @if (!Model.Any())
+        {
+            <div class="bg-white rounded-lg shadow-sm p-8 text-center">
+                <div class="inline-block p-3 bg-gray-100 rounded-full mb-4">
+                    <svg class="h-8 w-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No Bookings Found</h3>
+                <p class="text-gray-500 mb-4">Start by creating your first shipment booking.</p>
+                <a href="@Url.Action("BookVehicle", "Home")" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-black hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                    Book a Vehicle
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- Bookings Grid -->
+            <div class="grid gap-6">
+                @foreach (var item in Model)
+                {
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <!-- Header Section -->
+                        <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-lg font-semibold text-gray-900">
+                                        Tracking #: @item.Booking.ShipmentTrackingNumber
+                                    </h2>
+                                    <p class="mt-1 text-sm text-gray-500">@item.Booking.OrderDetails</p>
+                                </div>
+                                <div>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                        @(item.Booking.ShipmentStatus == "Delivered" ? "bg-green-100 text-green-800" :
+                                          item.Booking.ShipmentStatus == "In Transit" ? "bg-blue-100 text-blue-800" :
+                                          "bg-yellow-100 text-yellow-800")">
+                                        <span class="h-2 w-2 mr-2 rounded-full
+                                            @(item.Booking.ShipmentStatus == "Delivered" ? "bg-green-400" :
+                                              item.Booking.ShipmentStatus == "In Transit" ? "bg-blue-400" :
+                                              "bg-yellow-400")"></span>
+                                        @item.Booking.ShipmentStatus
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Content Section -->
+                        <div class="px-6 py-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+                                <!-- Shipment Details -->
+                                <div class="p-4 md:border-r border-gray-200">
+                                    <h3 class="text-base font-semibold text-gray-900 mb-4">Shipment Details</h3>
+                                    <dl class="grid grid-cols-2 gap-y-3">
+                                        <dt class="text-sm font-medium text-gray-500">Carrier:</dt>
+                                        <dd class="text-sm text-gray-900 ml-2">@item.Booking.ShipmentCarrier</dd>
+                                        
+                                        <dt class="text-sm font-medium text-gray-500">Created:</dt>
+                                        <dd class="text-sm text-gray-900 ml-2">@item.Booking.CreatedAt.ToString("MMM dd, yyyy HH:mm")</dd>
+                                        
+                                        @if (item.Booking.ExpectedDeliveryDate.HasValue)
+                                        {
+                                            <dt class="text-sm font-medium text-gray-500">Expected Delivery:</dt>
+                                            <dd class="text-sm text-gray-900 ml-2">@item.Booking.ExpectedDeliveryDate.Value.ToString("MMM dd, yyyy HH:mm")</dd>
+                                        }
+                                    </dl>
+                                </div>
+
+                                <!-- Delivery Information -->
+                                @if (item.ShipmentRecord != null)
+                                {
+                                    <div class="p-4">
+                                        <h3 class="text-base font-semibold text-gray-900 mb-4">Delivery Information</h3>
+                                        <dl class="space-y-3">
+                                            <div>
+                                                <dt class="text-sm font-medium text-gray-500">From:</dt>
+                                                <dd class="text-sm text-gray-900 mt-1">@item.ShipmentRecord.SenderAddress</dd>
+                                            </div>
+                                            <div>
+                                                <dt class="text-sm font-medium text-gray-500">To:</dt>
+                                                <dd class="text-sm text-gray-900 mt-1">@item.ShipmentRecord.ReceiverAddress</dd>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <dt class="text-sm font-medium text-gray-500">Vehicle Type:</dt>
+                                                <dd class="text-sm text-gray-900 ml-2">@item.ShipmentRecord.VehicleType</dd>
+                                            </div>
+                                        </dl>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Actions Section -->
+                        <div class="bg-gray-50 px-6 py-3 border-t border-gray-200">
+                            <div class="flex justify-end space-x-3">
+                                <a href="@Url.Action("TrackOrder", new { id = item.Booking.Id })" 
+                                   class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black">
+                                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                                    </svg>
+                                    Track Order
+                                </a>
+                                <a href="@Url.Action("BookingDetails", new { id = item.Booking.Id })" 
+                                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-black hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

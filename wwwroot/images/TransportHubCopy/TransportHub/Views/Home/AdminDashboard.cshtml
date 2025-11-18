@@ -1,0 +1,173 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2 class="text-3xl font-semibold mb-4">Admin Dashboard</h2>
+
+<!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white p-5 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-600">Total Bookings</h3>
+        <div class="flex items-center">
+            <p class="text-2xl font-bold text-blue-600">120</p>
+            <span class="ml-2 text-sm text-green-500">+12% ↑</span>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">This month</p>
+    </div>
+    
+    <div class="bg-white p-5 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-600">Active Vehicles</h3>
+        <div class="flex items-center">
+            <p class="text-2xl font-bold text-green-600">45</p>
+            <span class="ml-2 text-sm text-red-500">-3% ↓</span>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">Currently on road</p>
+    </div>
+    
+    <div class="bg-white p-5 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-600">Available Drivers</h3>
+        <div class="flex items-center">
+            <p class="text-2xl font-bold text-yellow-600">30</p>
+            <span class="ml-2 text-sm text-gray-500">No change</span>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">Ready for dispatch</p>
+    </div>
+    
+    <div class="bg-white p-5 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-600">Revenue</h3>
+        <div class="flex items-center">
+            <p class="text-2xl font-bold text-purple-600">₱158K</p>
+            <span class="ml-2 text-sm text-green-500">+8% ↑</span>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">This month</p>
+    </div>
+</div>
+
+<!-- Recent Bookings and Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Bookings -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b border-gray-200">
+            <h3 class="text-xl font-semibold">Recent Bookings</h3>
+        </div>
+        <div class="p-4">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Booking ID</th>
+                            <th scope="col" class="px-4 py-3">Customer</th>
+                            <th scope="col" class="px-4 py-3">Status</th>
+                            <th scope="col" class="px-4 py-3">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-4 py-3">#TMS-2024001</td>
+                            <td class="px-4 py-3">John Doe</td>
+                            <td class="px-4 py-3">
+                                <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-0.5 rounded">
+                                    Active
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">₱2,500</td>
+                        </tr>
+                        <!-- Add more rows as needed -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b border-gray-200">
+            <h3 class="text-xl font-semibold">Recent Activity</h3>
+        </div>
+        <div class="p-4">
+            <div class="space-y-4">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <span class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">New booking received</p>
+                        <p class="text-sm text-gray-500">John Doe booked a vehicle for March 25</p>
+                        <p class="text-xs text-gray-400">5 minutes ago</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <span class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">Trip completed</p>
+                        <p class="text-sm text-gray-500">Driver Michael completed booking #TMS-2024001</p>
+                        <p class="text-xs text-gray-400">15 minutes ago</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mt-6">
+    <h3 class="text-xl font-semibold mb-4">Quick Actions</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <a href="/Admin/Bookings/Create" class="p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow">
+            <div class="flex items-center">
+                <span class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </span>
+                <span class="text-gray-700 font-medium">New Booking</span>
+            </div>
+        </a>
+
+        <a href="/Admin/Vehicles" class="p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow">
+            <div class="flex items-center">
+                <span class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </span>
+                <span class="text-gray-700 font-medium">Manage Vehicles</span>
+            </div>
+        </a>
+
+        <a href="/Admin/Drivers" class="p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow">
+            <div class="flex items-center">
+                <span class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
+                    <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </span>
+                <span class="text-gray-700 font-medium">Manage Drivers</span>
+            </div>
+        </a>
+
+        <a href="/Admin/Reports" class="p-4 bg-white rounded-lg shadow hover:shadow-md transition-shadow">
+            <div class="flex items-center">
+                <span class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                    <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </span>
+                <span class="text-gray-700 font-medium">View Reports</span>
+            </div>
+        </a>
+    </div>
+</div>

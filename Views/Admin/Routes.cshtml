@@ -1,0 +1,321 @@
+@using System.Text.Json
+@using System.Linq
+@using TransportHub.Models.ViewModels
+@model List<BookingDetailsViewModel>
+@{
+    ViewData["Title"] = "Route Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var existingRoutes = ViewBag.ExistingRoutes as List<RouteOptimization>;
+    var defaultStartingPoint = "3H8W+7HQ, New, Matina Pangi Rd";
+}
+
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Route Management</h1>
+        <p class="text-gray-600 mt-2">Manage and optimize delivery routes for maximum efficiency</p>
+    </div>
+
+    <!-- Existing Routes Section -->
+    @if (existingRoutes != null && existingRoutes.Any())
+    {
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-semibold text-gray-800">Active Routes</h2>
+                <div class="flex space-x-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-emerald-100 text-emerald-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>
+                        Active
+                    </span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-purple-100 text-purple-800">
+                        <span class="w-2 h-2 rounded-full bg-purple-500 mr-2"></span>
+                        Planned
+                    </span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
+                        <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
+                        Assigned
+                    </span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-amber-100 text-amber-800">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span>
+                        Pending
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var route in existingRoutes)
+                {
+                    <div class="bg-gray-50 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">Route #@route.Id</h3>
+                                <p class="text-gray-600 text-sm mt-1">@route.TotalDistance.ToString("F1") km total distance</p>
+                            </div>
+                            <span class="px-3 py-1 text-sm rounded-full @(route.RouteStatus.ToLower() switch {
+                                "active" => "bg-emerald-100 text-emerald-800",
+                                "planned" => "bg-purple-100 text-purple-800",
+                                "assigned" => "bg-blue-100 text-blue-800",
+                                "completed" => "bg-emerald-100 text-emerald-800",
+                                _ => "bg-amber-100 text-amber-800"
+                            })">
+                                @route.RouteStatus
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-start space-x-3">
+                                <svg class="w-5 h-5 text-gray-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-500">Starting Point</p>
+                                    <p class="text-gray-800">@(string.IsNullOrEmpty(route.StartingPoint) ? defaultStartingPoint : route.StartingPoint)</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <svg class="w-5 h-5 text-gray-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-500">Delivery Date</p>
+                                    <p class="text-gray-800">@route.RouteDate.ToString("MMM dd, yyyy")</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <a href="@Url.Action("RouteDetails", "Admin", new { id = route.Id })" 
+                               class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-black bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                                <span>View Details</span>
+                                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Pending Deliveries Section -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-semibold text-gray-800">Pending Deliveries</h2>
+            <div id="selectionSummary" class="text-sm text-gray-600"></div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <input type="checkbox" id="selectAll" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            </th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking ID</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order Details</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delivery Date</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Receiver</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach (var booking in Model)
+                        {
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <input type="checkbox" 
+                                           class="booking-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500" 
+                                           value="@booking.Booking.Id"
+                                           data-receiver-address="@booking.ReceiverAddress"
+                                           data-delivery-date="@booking.DeliveryStartDate?.ToString("yyyy-MM-dd")" />
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@booking.Booking.Id</td>
+                                <td class="px-6 py-4 text-sm text-gray-900">@booking.OrderDetails</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@booking.DeliveryStartDate?.ToString("MMM dd, yyyy")</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">@booking.ReceiverName</td>
+                                <td class="px-6 py-4 text-sm text-gray-900">@booking.ReceiverAddress</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full @(booking.Status?.ToLower() switch {
+                                        "active" => "bg-emerald-100 text-emerald-800",
+                                        "planned" => "bg-purple-100 text-purple-800",
+                                        "assigned" => "bg-blue-100 text-blue-800",
+                                        _ => "bg-amber-100 text-amber-800"
+                                    })">
+                                        @booking.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Create New Route Form -->
+            <div class="mt-8 border-t pt-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Create New Route</h3>
+                <form id="routeForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="startingPoint" class="block text-sm font-medium text-gray-700">Starting Point</label>
+                            <input type="text" 
+                                   id="startingPoint" 
+                                   name="startingPoint" 
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" 
+                                   value="@defaultStartingPoint"
+                                   required />
+                        </div>
+                        <div>
+                            <label for="deliveryDate" class="block text-sm font-medium text-gray-700">Delivery Date</label>
+                            <input type="date" 
+                                   id="deliveryDate" 
+                                   name="deliveryDate" 
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" 
+                                   required />
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" 
+                                id="optimizeButton"
+                                class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-black hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                            Optimize Route
+                        </button>
+                    </div>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No Pending Deliveries</h3>
+                <p class="mt-1 text-sm text-gray-500">There are no pending deliveries available for route optimization.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('routeForm');
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const deliveryDateInput = document.getElementById('deliveryDate');
+            const optimizeButton = document.getElementById('optimizeButton');
+            const startingPointInput = document.getElementById('startingPoint');
+            
+            // Set default date to today
+            deliveryDateInput.valueAsDate = new Date();
+            
+            // Handle select all checkbox
+            selectAllCheckbox?.addEventListener('change', function() {
+                document.querySelectorAll('.booking-checkbox').forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+                updateSelectionSummary();
+                validateForm();
+            });
+            
+            // Handle individual checkboxes
+            document.querySelectorAll('.booking-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    updateSelectionSummary();
+                    validateForm();
+                });
+            });
+            
+            // Form validation
+            function validateForm() {
+                const startingPoint = startingPointInput.value.trim();
+                const deliveryDate = deliveryDateInput.value;
+                const selectedDeliveries = document.querySelectorAll('.booking-checkbox:checked').length;
+                
+                optimizeButton.disabled = !(startingPoint && deliveryDate && selectedDeliveries > 0);
+            }
+            
+            // Update selection summary
+            function updateSelectionSummary() {
+                const selectedCount = document.querySelectorAll('.booking-checkbox:checked').length;
+                const summary = document.getElementById('selectionSummary');
+                if (summary) {
+                    summary.textContent = `${selectedCount} ${selectedCount === 1 ? 'delivery' : 'deliveries'} selected`;
+                }
+            }
+            
+            // Form submission
+            form?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const startingPoint = startingPointInput.value;
+                const deliveryDate = deliveryDateInput.value;
+                const selectedBookings = Array.from(document.querySelectorAll('.booking-checkbox:checked'))
+                    .map(cb => parseInt(cb.value));
+
+                if (!selectedBookings.length) {
+                    alert('Please select at least one delivery to optimize.');
+                    return;
+                }
+                
+                try {
+                    optimizeButton.disabled = true;
+                    optimizeButton.innerHTML = `
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Optimizing...
+                    `;
+                    
+                    const response = await fetch('/RouteOptimization/Optimize', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            startingPoint: startingPoint,
+                            selectedBookings: selectedBookings,
+                            deliveryDate: deliveryDate
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || 'Failed to optimize route');
+                    }
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        window.location.href = `/Admin/RouteDetails/${result.routeId}`;
+                    } else {
+                        throw new Error(result.message || 'Failed to optimize route');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert(error.message || 'Failed to optimize route. Please try again.');
+                } finally {
+                    optimizeButton.disabled = false;
+                    optimizeButton.innerHTML = `
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                        </svg>
+                        Optimize Route
+                    `;
+                }
+            });
+            
+            // Initial validation
+            validateForm();
+            updateSelectionSummary();
+        });
+    </script>
+}
