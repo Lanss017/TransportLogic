@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
@@ -22,72 +21,38 @@ namespace TransportHub.Areas.Identity.Pages.Account
     {
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly ILogger<LoginModel> _logger;
-        private readonly UserManager<IdentityUser> _userManager;
 
         // Dictionary to store failed login attempts
         private static readonly ConcurrentDictionary<string, (int Attempts, DateTime LastAttempt)> _failedLogins = new();
         private const int MaxAttempts = 5;
         private const int LockoutMinutes = 2;
 
-        public LoginModel(SignInManager<IdentityUser> signInManager, ILogger<LoginModel> logger, UserManager<IdentityUser> userManager)
+        public LoginModel(SignInManager<IdentityUser> signInManager, ILogger<LoginModel> logger)
         {
             _signInManager = signInManager;
             _logger = logger;
-            _userManager = userManager;
         }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [BindProperty]
         public InputModel Input { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public IList<AuthenticationScheme> ExternalLogins { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public string ReturnUrl { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [TempData]
         public string ErrorMessage { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public class InputModel
         {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [Required]
             [EmailAddress]
             public string Email { get; set; }
 
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [Required]
             [DataType(DataType.Password)]
             public string Password { get; set; }
 
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [Display(Name = "Remember me?")]
             public bool RememberMe { get; set; }
         }
@@ -140,24 +105,6 @@ namespace TransportHub.Areas.Identity.Pages.Account
                     }
                 }
 
-                // ✅ Hardcoded Admin Credentials
-                const string AdminEmail = "lbugas@gmail.com";
-                const string AdminPassword = "admin123";
-
-                // Check if the login credentials match the admin account
-                if (Input.Email == AdminEmail && Input.Password == AdminPassword)
-                {
-                    // ✅ Store admin login in session
-                    HttpContext.Session.SetString("AdminUser", Input.Email);
-                    _logger.LogInformation("Admin logged in.");
-
-                    // Reset failed attempts on successful login
-                    _failedLogins.TryRemove(key, out _);
-
-                    // ✅ Redirect to AdminDashboard
-                    return RedirectToAction("AdminDashboard", "Home");
-                }
-
                 // Regular user login
                 var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
 
@@ -166,22 +113,7 @@ namespace TransportHub.Areas.Identity.Pages.Account
                     _logger.LogInformation("User logged in.");
                     // Reset failed attempts on successful login
                     _failedLogins.TryRemove(key, out _);
-
-                    var user = await _userManager.FindByEmailAsync(Input.Email);
-                    var roles = await _userManager.GetRolesAsync(user);
-
-                    _logger.LogInformation($"User {Input.Email} logged in with roles: {string.Join(", ", roles)}");
-
-                    if (roles.Contains("Driver"))
-                    {
-                        _logger.LogInformation($"Redirecting driver {Input.Email} to /Driver/Dashboard");
-                        return LocalRedirect("/Driver/Dashboard");
-                    }
-                    else
-                    {
-                        _logger.LogInformation($"Redirecting regular user {Input.Email} to {returnUrl}");
-                        return LocalRedirect(returnUrl);
-                    }
+                    return LocalRedirect(returnUrl);
                 }
                 if (result.RequiresTwoFactor)
                 {

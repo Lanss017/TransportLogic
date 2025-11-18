@@ -137,8 +137,8 @@ namespace TransportHub.Areas.Identity.Pages.Account
                             <html>
                             <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;'>
                                 <div style='background-color: #f8f9fa; border-radius: 10px; padding: 20px; margin-bottom: 20px;'>
-                                    <h2 style='color: #1a1a1a; margin-bottom: 20px; text-align: center;'>Welcome to TransportHub!</h2>
-                                    <p style='margin-bottom: 15px;'>Thank you for registering with TransportHub. We're excited to have you on board!</p>
+                                    <h2 style='color: #1a1a1a; margin-bottom: 20px; text-align: center;'>Welcome to TransLogic!</h2>
+                                    <p style='margin-bottom: 15px;'>Thank you for registering with TransLogic. We're excited to have you on board!</p>
                                     <p style='margin-bottom: 15px;'>To start using your account, please verify your email address by clicking the button below:</p>
                                     <div style='text-align: center; margin: 30px 0;'>
                                         <a href='{0}' style='background-color: #4a5568; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;'>Verify Email Address</a>
@@ -147,13 +147,13 @@ namespace TransportHub.Areas.Identity.Pages.Account
                                     <p style='margin-bottom: 15px; word-break: break-all;'><small>{0}</small></p>
                                     <p style='margin-top: 30px; font-size: 0.9em; color: #666;'>If you didn't create an account, you can safely ignore this email.</p>
                                     <hr style='border: none; border-top: 1px solid #eee; margin: 20px 0;'>
-                                    <p style='text-align: center; font-size: 0.8em; color: #666;'>TransportHub Support Team</p>
+                                    <p style='text-align: center; font-size: 0.8em; color: #666;'>TransLogic Support Team</p>
                                 </div>
                             </body>
                             </html>";
 
                         string formattedEmail = string.Format(emailTemplate, HtmlEncoder.Default.Encode(callbackUrl));
-                        await _emailSender.SendEmailAsync(Input.Email, "Confirm your TransportHub account", formattedEmail);
+                        await _emailSender.SendEmailAsync(Input.Email, "Confirm your TransLogic account", formattedEmail);
 
                         _logger.LogInformation($"Confirmation email sent to {Input.Email}");
                     }

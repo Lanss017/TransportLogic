@@ -30,4 +30,8 @@
     <PackageReference Include="X.PagedList.Web.Common" Version="8.0.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Views\RouteOptimization\" />
+  </ItemGroup>
+
 </Project>
